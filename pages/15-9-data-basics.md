@@ -479,3 +479,9 @@ PostgreSQL 에도 파일을 넣을 수는 있습니다(`bytea` 자료형). 그�
   ```
 - Supabase **Table Editor** 에서 `units` 표를 열고, `questions` 표의 `unit_id` 를 눌러 보세요. 외래 키로 이어진 단원 행으로 넘어갑니다.
 - `data\aihub_normalized\aihub_B_sel.jsonl` 의 첫 줄을 VS Code 로 열어 `figure_path` 를 찾고, Supabase **Storage > figures** 에서 같은 경로의 그림을 찾아보세요.
+
+## 앱 바로가기 QR
+
+휴대폰 카메라로 아래 QR 을 비추면 이 책에서 만든 학생용 수학 AI 튜터 앱 접속 화면이 열립니다. 학교에서 직접 앱을 배포했다면 자기 Space 주소로 QR 을 새로 만들어 교실 게시물이나 가정통신문에 붙이면 학생들이 주소를 입력하지 않고 바로 들어올 수 있습니다.
+
+![학생용 수학 AI 튜터 앱 접속 QR](../assets/15-9-app-qr.png)
