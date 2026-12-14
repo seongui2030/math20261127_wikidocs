@@ -90,3 +90,4 @@
   - [16-4. 지휘자와 작업자: 운영 비서 스킬과 서브에이전트](pages/16-4-conductor-workers.md)
   - [16-5. 리허설과 운영 절차](pages/16-5-rehearsal.md)
   - [16-6. 바이브 코딩 실제 기록: 하루 동안의 대화](pages/16-6-vibe-log.md)
+  - [16-7. 리허설이 찾은 결함 고치기: 보기가 그림인 문항](pages/16-7-choice-figure-fix.md)
