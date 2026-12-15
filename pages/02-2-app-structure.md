@@ -49,6 +49,7 @@ Gradio 는 원래 혼자 서버를 띄우는 도구입니다(`demo.launch()`). �
 
 ```python
     app.add_middleware(Guard, secret=cfg.secret)
+    ...                                                  # 학교 와이파이 제한(NetworkGuard, 01-1·13-4)
     extra = {k: v for k, v in ui.LAUNCH_CSS.items() if k in inspect.signature(gr.mount_gradio_app).parameters}
     return gr.mount_gradio_app(app, ui.demo, path="/app", **extra)
 ```

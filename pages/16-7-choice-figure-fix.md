@@ -246,7 +246,7 @@ def old(v):
     return [], ''
 
 for q in 모든_적재_파일의_행:
-    v = public_view(q)
+    v = public_view(_finish(q))       # 앱이 읽는 모양으로: source_meta 의 show_item_image 를 위로 올림(app/data_source.py)
     if images.question_picture_paths(v, v.get('choices') or []) != old(v):
         diff.append(q['source_ref'])
 ```

@@ -42,8 +42,7 @@
             ("/me/mentor", me_mentor, ["POST"]), ("/teacher", teacher, ["GET"]),
             ("/teacher/student", teacher_student, ["GET"]), ("/teacher/note", teacher_note, ["POST"]),
             ("/teacher/mentoring", teacher_mentoring, ["POST"]), ("/admin", admin, ["GET"]), ("/admin/user", admin_user, ["POST"]),
-            ("/admin/stats", admin_stats, ["GET"]), ("/admin/stats.csv", admin_stats_csv, ["GET"])] + admin_year.routes(cfg, store) + \
-            school_calendar.routes(cfg, store) + admin_network.routes(cfg, store)
+            ("/admin/stats", admin_stats, ["GET"]), ("/admin/stats.csv", admin_stats_csv, ["GET"])] + admin_year.routes(cfg, store) +         school_calendar.routes(cfg, store) + admin_network.routes(cfg, store)
 ```
 
 학년도 전환(`/admin/year`), 학사 일정(`/admin/calendar`), 접속 제한(`/admin/network`)은 각자 파일에서 라우트를 만들어 여기에 붙입니다(13장).
@@ -251,7 +250,7 @@ python -m unittest tests.test_store tests.test_belts tests.test_dashboards
 ```
 
 ```
-Ran 95 tests in 0.487s
+Ran 101 tests in 0.599s
 
 OK
 ```

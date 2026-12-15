@@ -33,6 +33,8 @@
 ...
   2. 사다리: 맞히면 한 단계 위 난이도로, 틀리면 같은 난이도에 머문다. 같은 난이도에서 2번 연속 틀리면 한 단계 내려간다.
   3. 얇은 칸: 단원 전체 문항이 min_pool(기본 10)개 미만이면 열리지 않는다(오류 신고로 숨긴 문항도 합계에는 셈).
+     단원 전체가 min_pool 개 이상이면 문항이 1개 이상 있는 난이도는 모두 선택·출제할 수 있고,
+     진행 중 그 난이도 문항이 떨어지면 가장 가까운 난이도로 이어진다. (문항이 없는 난이도는 thin:<난이도> 로 표시)
   4. 오답 재도전: 처음 틀린 문제는 다른 문제를 retry_gap(기본 2)개 푼 뒤 다시 낸다. 다시 맞히면 해결,
      max_retry_attempts(기본 2)번 다 틀리면 '반복 오답(stuck)'으로 교사에게 표시하고 더 내지 않는다.
   5. 종료: 오늘 푼 문제가 min_problems(기본 3)개 이상이고 남은 재도전이 없으면 끝. max_problems(기본 8)개면 무조건 끝.
@@ -133,10 +135,14 @@ def _visible(row: dict, mode: str) -> bool:
 
 ```python
 def create_app():
-    cfg = auth.Config.from_env()
-    missing = cfg.problems()
-    if missing:
-        sys.exit("[중단] 환경변수가 필요합니다: " + ", ".join(missing))
+    from app import demo
+    if demo.enabled():                                  # 체험 모드: Supabase·구글 없이 가상 학교로 (app/demo.py)
+        cfg = demo.setup()
+    else:
+        cfg = auth.Config.from_env()
+        missing = cfg.problems()
+        if missing:
+            sys.exit("[중단] 환경변수가 필요합니다: " + ", ".join(missing))
     os.environ["TUTOR_AUTH"] = "on"                      # 화면(main.py)이 로그인 모드로 만들어지게 함
     os.environ["APP_SECRET"] = cfg.secret
     from fastapi import FastAPI
@@ -147,13 +153,26 @@ def create_app():
     if n_hidden:
         print(f"[오류 신고] 숨긴 문항 {n_hidden}개를 학생 출제에서 뺐어요.")
     app = FastAPI()
-    for path, fn in build_routes(cfg):
-        app.add_route(path, fn, methods=["GET"])
+    if demo.enabled():
+        for path, fn, methods in demo.routes(cfg, demo.db()):
+            app.add_route(path, fn, methods=methods)
+    else:
+        for path, fn in build_routes(cfg):
+            app.add_route(path, fn, methods=["GET"])
     from app import dashboards
-    for path, fn, methods in dashboards.routes(cfg, on_mentor_change=ui.clear_mentor_cache,
+    for path, fn, methods in dashboards.routes(cfg, store=ui.STORE if demo.enabled() else None,
+                                               on_mentor_change=ui.clear_mentor_cache,
                                                question_pool=ui.TUTORS["student"].pool):
         app.add_route(path, fn, methods=methods)
     app.add_middleware(Guard, secret=cfg.secret)
+    from app import network                              # 학교 와이파이에서만 (ALLOWED_NETWORKS 가 있을 때만 켜짐)
+    nets, bad, hops = network.settings_from_env()
+    if nets or bad:
+        from app.store import Store
+        grant_store = ui.STORE if demo.enabled() else Store(cfg)
+        app.add_middleware(network.NetworkGuard, secret=cfg.secret, nets=nets, bad=bad, hops=hops,
+                           grant_lookup=grant_store.remote_until)
+        print(f"[접속 제한] 켜짐: 학교 주소 {len(nets)}개, 프록시 {hops}단" + (f", 읽지 못한 값 {len(bad)}개(학생·교사 막힘)" if bad else ""))
     extra = {k: v for k, v in ui.LAUNCH_CSS.items() if k in inspect.signature(gr.mount_gradio_app).parameters}
     return gr.mount_gradio_app(app, ui.demo, path="/app", **extra)
 ```
@@ -162,12 +181,13 @@ def create_app():
 
 조립 순서를 따라가면 앱 전체 구조가 보입니다.
 
-1. **설정 검사가 맨 먼저입니다.** 환경변수가 빠졌으면 서버를 띄우지 않고 무엇이 빠졌는지 알려 주며 멈춥니다. 반쯤 동작하는 서버보다 바로 멈추는 서버가 문제를 찾기 쉽습니다(01-3).
+1. **설정 검사가 맨 먼저입니다.** 환경변수가 빠졌으면 서버를 띄우지 않고 무엇이 빠졌는지 알려 주며 멈춥니다. 반쯤 동작하는 서버보다 바로 멈추는 서버가 문제를 찾기 쉽습니다(01-3). 다만 `DEMO=on` 인 체험 모드에서는 이 검사 대신 `demo.setup()` 이 가상 학교 설정을 만듭니다. 체험 모드는 교사 연수용으로 나중에 더한 기능이라, `if demo.enabled():` 로 갈라지는 곳만 보면 운영 흐름은 그대로입니다(11장, 2권 02장).
 2. **숨긴 문항을 먼저 불러옵니다.** 학생이 오류를 신고한 문항은 자동으로 출제에서 빠집니다(13-1).
 3. **로그인 경로**(`/login`, `/auth/callback`, `/logout`)를 등록하고, 이어서 **대시보드 경로**(`/me`, `/teacher`, `/admin`)를 등록합니다.
-4. **`Guard`** 는 문지기입니다. 로그인하지 않은 사람이 보호 경로에 들어오면 `/login` 으로 돌려보냅니다(10-2).
-5. 마지막으로 Gradio 풀이 화면을 **`/app` 아래에 붙입니다**(`mount_gradio_app`).
-6. `extra` 줄은 Gradio 버전에 따라 `mount_gradio_app` 이 받는 인자가 다른 것에 대비한 코드입니다. 함수가 실제로 받는 인자만 골라 넘깁니다.
+4. **`Guard`** 는 문지기입니다. 로그인하지 않은 사람이 보호 경로에 들어오면 `/login` 으로 돌려보냅니다(10-2). 체험 모드의 로그인 경로는 `demo.routes` 가 대신 등록합니다.
+5. **`NetworkGuard`** 는 두 번째 문지기입니다. 환경변수 `ALLOWED_NETWORKS` 에 학교 공인 IP 가 있을 때만 붙어서, 학교 와이파이 밖에서 들어온 학생·교사를 막습니다. 값이 없으면 이 블록 전체를 건너뛰므로 처음 따라 하는 단계에서는 신경 쓰지 않아도 됩니다(13-4).
+6. 마지막으로 Gradio 풀이 화면을 **`/app` 아래에 붙입니다**(`mount_gradio_app`).
+7. `extra` 줄은 Gradio 버전에 따라 `mount_gradio_app` 이 받는 인자가 다른 것에 대비한 코드입니다. 함수가 실제로 받는 인자만 골라 넘깁니다.
 
 `from app import main as ui` 가 함수 안에 있는 것도 이유가 있습니다. `main.py` 는 불러오는 순간 문항을 읽고 화면을 만듭니다. 그래서 바로 위 줄에서 `TUTOR_AUTH=on` 을 정한 **다음에** 불러와야 로그인 모드 화면이 만들어집니다.
 

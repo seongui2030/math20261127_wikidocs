@@ -28,13 +28,23 @@
 ### load_local: 내 PC 의 파일
 
 ```python
-_AIHUB = ROOT / "data" / "aihub_normalized"
-_AIHUB_A = _AIHUB / "aihub_A_fixed.jsonl" if (_AIHUB / "aihub_A_fixed.jsonl").exists() else _AIHUB / "aihub_A.jsonl"
-_ELEM = ROOT / "data" / "aihub_elementary"            # 초등 3~6학년 (21·22 --strict 결과)
-DEFAULT_LOCAL = ",".join(str(p) for p in [_AIHUB_A, _AIHUB / "aihub_B_sel.jsonl",
-                                          _ELEM / "elementary_A_fixed.jsonl", _ELEM / "elementary_B_sel.jsonl",
-                                          *(ROOT / "data" / "ebsi" / "load" / f"ebsi_h{g}.jsonl" for g in (1, 2, 3))]
-                         if p == _AIHUB_A or p.exists())
+def default_local(root: Path = ROOT) -> str:
+    """기본 문항 파일 목록(쉼표). 실제 적재 파일(data/)이 있으면 그것을, 없으면 연수용 예시 문항(practice_data/norm)을 쓴다.
+    둘 다 없으면 실제 A 파일 경로를 돌려줘 '문항 파일이 없습니다' 오류가 분명히 나게 한다."""
+    aihub = root / "data" / "aihub_normalized"
+    a = aihub / "aihub_A_fixed.jsonl" if (aihub / "aihub_A_fixed.jsonl").exists() else aihub / "aihub_A.jsonl"
+    if not a.exists():
+        practice = [root / "practice_data" / "norm" / f for f in ("aihub_A_fixed.jsonl", "aihub_B_sel.jsonl")]
+        if practice[0].exists():
+            return ",".join(str(p) for p in practice if p.exists())
+    elem = root / "data" / "aihub_elementary"            # 초등 3~6학년 (21·22 --strict 결과)
+    return ",".join(str(p) for p in [a, aihub / "aihub_B_sel.jsonl",
+                                     elem / "elementary_A_fixed.jsonl", elem / "elementary_B_sel.jsonl",
+                                     *(root / "data" / "ebsi" / "load" / f"ebsi_h{g}.jsonl" for g in (1, 2, 3))]
+                    if p == a or p.exists())
+
+
+DEFAULT_LOCAL = default_local()
 ```
 
 ```python
@@ -61,7 +71,8 @@ def load_local(path: Path | None = None, mode: str = "teacher") -> list[dict]:
 
 - **`DEFAULT_LOCAL` 은 DB 에 넣는 파일과 같은 목록입니다.** AI Hub A(보정본)·B, 초등 A·B, EBSi 고1~고3 입니다. 그래서 ①에서 본 문항과 ③의 문항이 같습니다. 초등을 추가할 때 여기에 두 파일을 더한 것도 그 때문입니다(7-5).
 - **보정본이 있으면 보정본을 씁니다.** `aihub_A_fixed.jsonl` 이 있으면 그것을, 없으면 `aihub_A.jsonl` 을 씁니다. 파이프라인을 어디까지 실행했든 앱이 뜹니다.
-- **없는 파일은 목록에서 뺍니다.** `if p == _AIHUB_A or p.exists()` 부분입니다. EBSi 를 아직 만들지 않은 독자도 AI Hub 문항만으로 앱을 띄울 수 있습니다. 단, 기본 A 파일만은 꼭 있어야 하므로 예외로 두었습니다. 그 파일마저 없으면 `문항 파일이 없습니다` 라고 분명히 알려 줍니다.
+- **없는 파일은 목록에서 뺍니다.** `if p == a or p.exists()` 부분입니다. EBSi 를 아직 만들지 않은 독자도 AI Hub 문항만으로 앱을 띄울 수 있습니다. 단, 기본 A 파일만은 꼭 있어야 하므로 예외로 두었습니다. 그 파일마저 없으면 `문항 파일이 없습니다` 라고 분명히 알려 줍니다.
+- **실제 데이터가 하나도 없으면 예시 문항으로 돌아갑니다.** `if not a.exists():` 부분입니다. 실습 압축파일에는 `data/` 가 없고 `practice_data/norm/` 에 AI Hub 와 구조가 같은 예시 문항이 들어 있어서, 받자마자 `python -m app.main` 을 띄울 수 있습니다. 교사 연수용으로 나중에 더한 줄이라, 실제 데이터가 있는 학교 PC 에서는 그대로 위의 목록을 씁니다.
 - **`LOCAL_QUESTIONS` 로 목록을 바꿀 수 있습니다.** 새로 만든 파일 하나만 검토하고 싶을 때 씁니다.
 
   ```powershell
@@ -118,13 +129,17 @@ STUDENT_SEES_DRAFT = os.environ.get("STUDENT_POOL") == "draft"
 STORE = None
 if AUTH_ON:                                              # 정식 실행에서만 Supabase 에 풀이 기록을 남김
     from app.store import Store  # noqa: E402
-    STORE = Store(auth.Config.from_env())
+    from app import demo  # noqa: E402
+    if demo.enabled():
+        demo.refuse_on_production()                     # 운영 키가 있는 서버에서는 체험 모드 거부
+    STORE = demo.store() if demo.enabled() else Store(auth.Config.from_env())   # 체험 모드는 가상 학교 DB(app/demo.py)
 ```
 
 **핵심 설명**
 
 - **로그인이 꺼져 있으면 기록 저장소도 만들지 않습니다.** `STORE = None` 이면 02-2 에서 본 `STORE.log_answer` 호출이 건너뛰어집니다. ① 화면 시험에서 아무리 풀어도 운영 DB 에 흔적이 남지 않습니다.
 - **로그인이 꺼져 있으면 교사 시험 모드입니다.** 누가 쓰는지 모르므로 검수 전 문항까지 모두 보여 주고, 단원 카드에 난이도별 문항 수도 표시합니다. 문항을 검토하기 좋은 모드입니다.
+- **체험 모드(`DEMO=on`)는 Supabase 대신 가상 학교 DB 에 기록합니다.** 운영 키가 들어 있는 창에서는 `refuse_on_production()` 이 체험 모드를 거부해, 가상 기록이 운영 DB 에 섞이지 않게 합니다(11장, 2권 02장).
 - **`python -m app.server` 는 로그인을 강제로 켭니다.** 01-1 의 `create_app` 에 있던 `os.environ["TUTOR_AUTH"] = "on"` 줄입니다. 서버로 실행했는데 로그인이 꺼지는 실수를 막습니다.
 - **`STUDENT_POOL=draft`** 는 학생에게도 검수 전 문항을 보여 주는 스위치입니다. 모든 문항을 하나하나 검수해 공개하기 전에 학생 사용을 시작해야 할 때 씁니다. 이 앱도 실제로 이 값을 켜고 운영을 시작했습니다. 그 대신 오류 신고 기능(13-1)으로 학생이 발견한 오류를 빠르게 고치는 방식을 택했습니다.
 
@@ -168,6 +183,8 @@ python -c "from app.data_source import load_questions as L; print('local', len(L
 ```
 local 12788 0
 ```
+
+1권 실습 압축파일(12-15 판)에는 `data/` 가 없어 예시 문항으로 돌아가므로 `local 130 0` 이 나옵니다(위 `default_local`).
 
 학생용이 0개인 것이 정상입니다. 파이프라인이 만든 문항은 모두 `draft` 이고, 공개(`published`)와 권리 확인(`cleared`)은 DB 에서 교사가 정하기 때문입니다. 파일에는 그 정보가 없습니다. 그래서 공개 전에는 `STUDENT_POOL=draft` 를 켜야 학생에게 문제가 나옵니다.
 

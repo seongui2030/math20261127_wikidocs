@@ -86,6 +86,22 @@ for split, pre in (("Training", "TL"), ("Validation", "VL")):
                 m = re.match(r"\[(\d수\d\d-\d\d)\]", c.strip())
                 if m:
                     codes[(g, se, m.group(1))] += 1
+
+print(sum(sem.values()), "문항 |", len({c for _, _, c in codes}), "종 코드 |", len(codes), "개 조합")
+print({g: f"{fig[(g, True)] / (fig[(g, True)] + fig[(g, False)]):.0%}" for g in sorted({g for g, _ in fig})})
+for k in sorted(codes):
+    if k[2] == "4수01-04":
+        print(k, codes[k])
+```
+
+실행하면 이렇게 나옵니다. 아래 표의 객관식·주관식과 난이도는 같은 방법으로 `source_data_info` 의 `types_of_problems`·`level_of_difficulty` 를 세어 더했습니다.
+
+```
+8052 문항 | 89 종 코드 | 109 개 조합
+{'3학년': '61%', '4학년': '83%', '5학년': '83%', '6학년': '79%'}
+('3학년', '1학기', '4수01-04') 234
+('3학년', '2학기', '4수01-04') 213
+('4학년', '1학기', '4수01-04') 49
 ```
 
 **핵심 설명**

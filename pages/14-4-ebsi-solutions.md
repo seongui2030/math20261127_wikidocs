@@ -395,6 +395,8 @@ pip install pypdfium2 pillow
 python scripts\13_ebsi_solution.py --pdf data\ebsi\h1\2024_03_hs1_solution.pdf --out D:\연습\solutions --latex-dir D:\연습\latex --show 2 22
 ```
 
+> 해설지 **한 개만** 돌리면 출력 첫 줄 끝에 `대조 뒤 텍스트 바뀜(재대조 필요): [11]` 이 붙고 `화면대조 29/30` 으로 나옵니다. 고장이 아닙니다. 3절의 띄어쓰기 판정은 **이번에 돌린 해설 전부**와 같은 학년 문제 본문에서 어절 빈도를 셉니다. 한 회차만 넣으면 빈도가 달라져 11번의 띄어쓰기가 바뀌고, 6절의 지문 검사가 그것을 잡아낸 것입니다. 저장소와 같은 결과를 보려면 학년 폴더 전체를 돌리세요: `python scripts\13_ebsi_solution.py --dir data\ebsi\h1 --out D:\연습\solutions --latex-dir D:\연습\latex` (1권 실습 압축파일 12-15 판으로 시험: 고1 `화면대조 완료 840/840`, 28개 파일이 저장소와 같음).
+
 1. 출력 첫 줄의 `정답 30/30` 을 확인하고, 해설지 첫 쪽 정답표와 `D:\연습\solutions\2024_03_hs1.jsonl` 의 `answer` 를 몇 개 맞춰 보세요.
 2. `answer_check` 가 `ok` 가 아닌 문항을 찾아 해설 끝이 왜 보기와 맞지 않는지 읽어 보세요. 대부분 4절의 "[보충 설명]" 처럼 답을 낸 뒤 글이 더 있는 경우입니다.
 3. `14_ebsi_review.py show` 로 한 문항의 PNG 를 만들어 텍스트와 나란히 보고, 같으면 `ok` 를 눌러 보세요. 그다음 13번을 다시 돌리면 그 문항의 `visual_check` 가 `verified` 로 바뀝니다.

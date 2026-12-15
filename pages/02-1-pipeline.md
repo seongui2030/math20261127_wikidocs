@@ -138,6 +138,8 @@ A 5,674개가 5,555개로 줄어든 것은 손 보정에서 "이 문항은 빼�
 B 그림 문항(aihub_B_sel.jsonl)을 DB 에 넣은 뒤에는 반드시 두 파일을 함께 준다 (안 그러면 B 문항이 모두 퇴역됨):
     python scripts\\07_retire_missing.py --file data\\aihub_normalized\\aihub_A_fixed.jsonl,data\\aihub_normalized\\aihub_B_sel.jsonl
 초등(aihub_elementary)을 넣은 뒤에도 안전하도록, 퇴역 대상은 '주어진 파일에 들어 있는 학년'의 문항으로만 좁힌다.
+    예: A·B 두 파일(중1~고1)만 주면 초등(e3~e6) 문항은 건드리지 않는다. 초등을 정리하려면 초등 파일을 함께 준다.
+환경변수: SUPABASE_URL, SUPABASE_SERVICE_KEY  (06_load_supabase.py 와 같음)
 """
 ```
 

@@ -69,12 +69,14 @@ python scripts\22_aihub_b_figures.py --strict --units all --src data\aihub_eleme
 앱은 DB 가 없을 때(로컬 시험, 11장) 정해진 파일 목록을 읽습니다. 여기에 초등 두 파일을 더했습니다.
 
 ```python
-_ELEM = ROOT / "data" / "aihub_elementary"            # 초등 3~6학년 (21·22 --strict 결과)
-DEFAULT_LOCAL = ",".join(str(p) for p in [_AIHUB_A, _AIHUB / "aihub_B_sel.jsonl",
-                                          _ELEM / "elementary_A_fixed.jsonl", _ELEM / "elementary_B_sel.jsonl",
-                                          *(ROOT / "data" / "ebsi" / "load" / f"ebsi_h{g}.jsonl" for g in (1, 2, 3))]
-                         if p == _AIHUB_A or p.exists())
+    elem = root / "data" / "aihub_elementary"            # 초등 3~6학년 (21·22 --strict 결과)
+    return ",".join(str(p) for p in [a, aihub / "aihub_B_sel.jsonl",
+                                     elem / "elementary_A_fixed.jsonl", elem / "elementary_B_sel.jsonl",
+                                     *(root / "data" / "ebsi" / "load" / f"ebsi_h{g}.jsonl" for g in (1, 2, 3))]
+                    if p == a or p.exists())
 ```
+
+`app/data_source.py` 의 `default_local` 함수 끝부분입니다(함수 전체는 02-3).
 
 **핵심 설명**: `p.exists()` 조건 덕분에 초등 파일이 없는 PC 에서도 앱이 그대로 뜹니다. 이 목록은 오류 신고 조회 도구(13장)도 함께 쓰므로, 한 곳에 더하면 두 곳에 모두 반영됩니다.
 
@@ -95,7 +97,7 @@ e5 보이는 단원 12
 e6 보이는 단원 12
 ```
 
-3학년이 11개인 것은 "분수 (2학기)" 단원에 남은 문항이 6개뿐이어서입니다. 단원 카드는 문항이 10개 이상일 때만 보입니다(08장 `min_pool`).
+3학년이 11개인 것은 "분수 (2학기)"(E10) 단원에 남은 문항이 5개(하 3·중 2, 12-15 파일 기준)뿐이어서입니다. 단원 카드는 문항이 10개 이상일 때만 보입니다(08장 `min_pool`).
 
 ## 3단계: DB 반영 순서
 

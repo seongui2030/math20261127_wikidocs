@@ -101,7 +101,7 @@ None -> None
 def normalize_answer(s: Any) -> str:
     """단답형 비교용 표준형. 공백·$·단위 감싸기·전각 문자·마이너스 기호 차이를 지운다."""
     t = unicodedata.normalize("NFKC", str(s if s is not None else ""))
-    t = t.replace("−", "-").replace("–", "-").replace("—", "-")
+    t = t.replace("\u2212", "-").replace("\u2013", "-").replace("\u2014", "-")
     t = _TEXT_CMD.sub(r"\1", t).replace("$", "")
     t = t.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac")
     t = _STRIP_CMDS.sub("", t)

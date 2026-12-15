@@ -108,11 +108,14 @@ def wrong_answer(q):
 단원이 많을 때는 반복문으로 돌립니다. 다음은 중학교 단원 몇 개를 차례로 시뮬레이션해 끝 줄만 모아 보는 예입니다.
 
 ```powershell
+[Console]::OutputEncoding = [Text.Encoding]::UTF8          # 파이썬의 UTF-8 출력을 변수에 담을 때 한글이 깨지지 않게
 foreach ($u in "M01", "M04", "M17", "M22", "M33") {
     $last = python scripts\sim_session.py --file data\aihub_normalized\aihub_A_fixed.jsonl --unit $u | Select-Object -Last 1
     "{0}: {1}" -f $u, $last
 }
 ```
+
+첫 줄이 없으면 숫자는 맞아도 한글이 `?` 로 깨질 수 있습니다. 01-2 대로 `$env:PYTHONIOENCODING = "utf-8"` 을 켠 창에서는 파이썬이 UTF-8 로 내보내는데, Windows PowerShell 5.1 은 명령 출력을 변수(`$last`)에 담을 때 옛 한글 인코딩(cp949)으로 읽기 때문입니다. 화면에 바로 찍을 때는 문제가 없고, 이렇게 출력을 받아 다시 쓸 때만 생깁니다.
 
 실제 출력입니다.
 

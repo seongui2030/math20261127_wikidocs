@@ -227,7 +227,7 @@ def test_failure_retried_after_wait(self):
 ```python
 def test_today_card_off_without_setting(self):
     fetch = mock.Mock(side_effect=AssertionError("인터넷에 접속하면 안 됨"))
-    with mock.patch.dict("os.environ", {"MEAL_SCHOOL": ""}):
+    with mock.patch.dict("os.environ", {"MEAL_SCHOOL": "", "NEIS_SCHOOL": ""}):
         self.assertEqual(M.today_card(DAY, fetch=fetch, cache=M.MealCache()), "")
 
 def test_today_card_never_raises(self):
@@ -368,7 +368,7 @@ class MealCache:
 def today_card(day: date, fetch=None, cache: MealCache | None = None) -> str:
     """설정이 없거나, 급식이 없거나, 실패하면 빈 문자열. 절대 예외를 내지 않는다."""
     try:
-        school = school_of(os.environ.get("MEAL_SCHOOL"))
+        school = school_of(os.environ.get("NEIS_SCHOOL")) or school_of(os.environ.get("MEAL_SCHOOL"))
         if not school:
             return ""
         meal = (cache or CACHE).get(school, day, os.environ.get("NEIS_KEY", "").strip(), fetch or fetch_json)
@@ -377,6 +377,8 @@ def today_card(day: date, fetch=None, cache: MealCache | None = None) -> str:
         print("[급식 실패]", type(e).__name__, str(e)[:120], flush=True)
         return ""
 ```
+
+> 위 두 발췌(`today_card` 와 설정 없음 테스트)는 지금 코드입니다. 12-11 처음 판은 `MEAL_SCHOOL` 만 읽었고, 15-8 에서 학사 일정과 학교 코드를 함께 쓰려고 `NEIS_SCHOOL` 을 먼저 읽게 바꾸었습니다. 그래서 테스트도 두 값을 모두 비웁니다.
 
 - 화면 쪽에서 부르는 함수는 이것 하나입니다. **무슨 일이 있어도 문자열을 돌려줍니다.** 점심 카드는 "있으면 좋은 것" 이라, 그 때문에 학생 화면 전체가 오류가 나면 안 되기 때문입니다.
 
@@ -410,6 +412,8 @@ Ran 86 tests in 0.526s
 
 OK
 ```
+
+> 12-11 그날의 숫자입니다. 1권 실습 압축파일 12-15 판에서 같은 명령은 `Ran 89 tests … OK` 입니다(뒤에 더한 테스트 포함).
 
 새 테스트 19개(16 + 3)와 기존 대시보드 테스트 67개가 모두 통과했습니다. (출력에 `[급식 실패] OSError timeout` 같은 줄이 섞여 나오는데, **일부러 실패를 흉내 낸 테스트**가 찍은 로그라 정상입니다.)
 

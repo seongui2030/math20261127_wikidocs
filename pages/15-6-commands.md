@@ -12,8 +12,10 @@ $D = "D:\AIHub_Data\download\30.수학_교과_문제_풀이과정_데이터\3.�
 | `git config --global core.quotepath false` | PowerShell | 한글 파일 이름이 깨지지 않게 | 01-2 |
 | `git clone https://github.com/〈아이디〉/math20261127.git` | `D:\` | 저장소 받기 | 01-4 |
 | `python -m venv .venv` / `.\.venv\Scripts\Activate.ps1` | 저장소 | 가상환경 만들기·켜기 | 01-2 |
+| `python -m pip install --upgrade pip` | 저장소(가상환경 켠 뒤) | pip 를 최신으로(옛 pip 는 한글 주석에서 cp949 오류) | 01-2 |
 | `pip install -r requirements.txt` | 저장소 | 앱 패키지 설치 | 01-2 |
 | `pip install pdfplumber pillow` | 저장소 | PDF·그림 도구 (5장·14장) | 01-2 |
+| `pip install pypdf==6.16.2 pypdfium2` | 저장소 | EBSi PDF 이름 정리(pypdf, 책 숫자와 같은 판)·해설 화면 그리기(pypdfium2) | 14-1·14-4 |
 | `python -c "import secrets; print(secrets.token_urlsafe(40))"` | 어디서나 | `APP_SECRET` 용 무작위 문자열 | 01-3 |
 | 비밀 키 검사(명령은 표 아래) | 저장소 | 올리기 전 비밀 키 검사 (아무것도 안 나와야 함) | 01-3 |
 | `git check-ignore -v 〈파일〉` | 저장소 | 그 파일이 왜 GitHub 에 안 올라가는지 | 01-4 |

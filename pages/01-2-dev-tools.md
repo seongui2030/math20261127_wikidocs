@@ -110,6 +110,7 @@ sympy==1.14.0
 ```
 
 ```powershell
+python -m pip install --upgrade pip   # 옛 pip 는 한글 주석 때문에 설치가 멈춤 (01-2)
 pip install -r requirements.txt
 ```
 
@@ -130,7 +131,7 @@ pip install -r requirements.txt
   pip freeze | findstr /i "gradio fastapi uvicorn starlette pyyaml sympy"
   ```
 
-- **데이터 처리 스크립트에 필요한 패키지는 따로입니다.** EBSi PDF 를 다루는 14장은 PDF 도구 `pdfplumber` 를 씁니다. 그림을 자르는 5장·14장은 이미지 도구 `Pillow` 를 씁니다. 이런 도구는 배포 서버에 필요 없으므로 `requirements.txt` 에 넣지 않았습니다. 서버 이미지를 작게 유지하기 위해서입니다. 해당 스크립트도 그 패키지를 함수 안에서 불러오게 만들었습니다. 그래서 설치하지 않아도 다른 기능은 그대로 쓸 수 있습니다.
+- **데이터 처리 스크립트에 필요한 패키지는 따로입니다.** EBSi PDF 를 다루는 14장은 PDF 도구 `pdfplumber` 를 씁니다. 그림을 자르는 5장·14장은 이미지 도구 `Pillow` 를 씁니다. 이런 도구는 배포 서버에 필요 없으므로 `requirements.txt` 에 넣지 않았습니다. 서버 이미지를 작게 유지하기 위해서입니다. 이 도구를 쓰는 코드는 대부분 그 패키지를 함수 안에서 불러옵니다(앱의 `app/images.py`, `10`·`12`·`15`·`18`·`22` 번 스크립트). 그래서 설치하지 않아도 앱과 다른 기능은 그대로 쓸 수 있습니다. 다만 `13_ebsi_solution.py`·`14_ebsi_review.py` 는 파일 맨 위에서 `pdfplumber` 를 불러오므로, 설치하지 않고 실행하면 바로 `ModuleNotFoundError` 로 멈춥니다.
 
   ```powershell
   pip install pdfplumber pillow      # 5장·14장을 따라 할 때만
@@ -179,6 +180,7 @@ git --version
 code --version
 cd D:\math20261127
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip   # 옛 pip 는 한글 주석 때문에 설치가 멈춤 (01-2)
 pip install -r requirements.txt
 python -c "import gradio, sympy, yaml; print(gradio.__version__, sympy.__version__)"
 ```

@@ -48,13 +48,30 @@ def reveal(q: dict) -> dict:
 
 ```python
 # app/main.py (발췌)
-    # 그림이 있으면 그림, 그림은 없지만 표·조립제법 등으로 원본 이미지가 필요한 문항(B등급)이면 문항 전체 이미지
-    pic, pic_label = load_stack(v.get("figure_paths")), "그림"
-    if pic is None and v.get("show_item_image") and v.get("item_image_path"):
-        pic, pic_label = load_stack([v["item_image_path"]]), "원본 문항"
+    # 보기가 그림이면 원본 문항 이미지(번호 있음), 아니면 그림, 그림이 없는 B등급이면 원본 문항 이미지 (app/images.py)
+    paths, pic_label = question_picture_paths(v, info["choices"])
+    pic = load_stack(paths)
+    if pic is None and pic_label == "그림" and v.get("show_item_image") and v.get("item_image_path"):
+        pic, pic_label = load_stack([v["item_image_path"]]), "원본 문항"     # 그림을 못 읽으면 원본으로 한 번 더
 ```
 
-문제 그림이 먼저이고, 그림이 없는 B등급 문항만 문항 전체 이미지를 보여 줍니다. B등급은 표·조건 상자처럼 글로 옮기면 모양이 무너지는 문항입니다(등급 규칙은 14-6). 적재 파일에서 세어 보면 문항 전체 이미지가 실제로 화면에 나가는 문항은 고1 110, 고2 118, 고3 247개입니다.
+고르는 규칙은 `app/images.py` 의 `question_picture_paths` 에 있습니다.
+
+```python
+# app/images.py 의 question_picture_paths
+def question_picture_paths(view: dict, choices) -> tuple[list, str]:
+    """문제 풀기 화면에 보여 줄 (그림 경로 목록, 이름표)."""
+    item = view.get("item_image_path") if view.get("show_item_image") else None
+    if item and choices_are_pictures(choices):
+        return [item], "원본 문항"                     # 보기 번호가 원본 이미지에만 있음
+    if view.get("figure_paths"):
+        return list(view["figure_paths"]), "그림"
+    if item:
+        return [item], "원본 문항"                     # 그림은 없지만 표·조립제법 등으로 원본이 필요한 문항(B등급)
+    return [], ""
+```
+
+문제 그림이 먼저이고, 그림이 없는 B등급 문항은 문항 전체 이미지를 보여 줍니다. B등급은 표·조건 상자처럼 글로 옮기면 모양이 무너지는 문항입니다(등급 규칙은 14-6). 예외가 하나 있습니다. 보기 ①~⑤ 가 모두 그림이면 그림 조각에는 보기 번호가 없으므로, 번호가 있는 원본 문항 이미지를 먼저 보여 줍니다. 이 규칙은 12-14 에 더했습니다(16-7). 적재 파일에서 세어 보면 문항 전체 이미지가 실제로 화면에 나가는 문항은 고1 112, 고2 118, 고3 247개입니다(12-14 전에는 고1 110).
 
 ## 2. 좌표를 픽셀로: `crop`
 
@@ -277,6 +294,8 @@ def stack(ims):
 
 파일 합계 = 문항 전체 조각 + 문제 그림 + 해설 그림입니다(고3: 1,260 + 298 + 477 = 2,035). 이 숫자는 7절에서 Storage 를 확인할 때 다시 나옵니다.
 
+> 이 표는 아래 6-1 의 해설 그림 11장을 반영하기 **전**에 센 것입니다. 반영한 뒤(1권 실습 압축파일 12-15 판)에는 고3 해설 그림이 488장(그림 있는 해설은 327문항 그대로), 파일 합계가 **2,046**(1,260 + 298 + 488)입니다. 고1·고2 는 같습니다.
+
 ### 6-1. 다시 만들어 저장본과 비교하기
 
 규칙이 그동안 바뀌었다면 지금 코드로 만든 결과가 저장본과 다를 수 있습니다. 2026-12-14 에 15·18번을 세 학년 모두 저장소 밖 폴더에 다시 만들고, 메타 파일과 PNG 를 바이트 단위로 비교했습니다.
@@ -357,7 +376,7 @@ def head(url: str) -> int:
 모두 정상입니다. FIGURE_BASE_URL = https://〈프로젝트주소〉.supabase.co/storage/v1/object/public/figures
 ```
 
-6절의 고3 파일 합계 2,035 와 같습니다. 문제가 있으면 폴더별로 몇 개가 없는지와 응답 코드를 보여 줍니다. **400·404 는 파일이 없음**(업로드 누락이나 경로가 다름), **403 은 버킷이 Public 이 아님**입니다. Supabase Storage 는 없는 파일에 404 가 아니라 400 을 돌려줍니다.
+6절의 고3 파일 합계 2,035 와 같습니다. 해설 그림 11장을 올린 뒤에는 `정상 2046개` 가 나옵니다(16-3·16-5 의 "19 --grade 3 → 정상 2046"). 문제가 있으면 폴더별로 몇 개가 없는지와 응답 코드를 보여 줍니다. **400·404 는 파일이 없음**(업로드 누락이나 경로가 다름), **403 은 버킷이 Public 이 아님**입니다. Supabase Storage 는 없는 파일에 404 가 아니라 400 을 돌려줍니다.
 
 마지막 줄의 주소가 앱(Space)의 변수 `FIGURE_BASE_URL` 에 넣을 값입니다.
 

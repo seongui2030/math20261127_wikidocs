@@ -322,5 +322,6 @@ python tools\review\ebsi_add_check.py new --grade 1
 python tools\review\ebsi_add_check.py items 2024_06_hs3
 ```
 
+- 테스트는 `Ran 25 tests … OK` 입니다. 8절 표의 23개에 16-7 에서 더한 2개(보기 그림 알림)가 붙었습니다(1권 실습 압축파일 12-15 판으로 확인).
 - 마지막 명령을 돌리면 참고에 "두 조각 문항 이미지: 22번, 23번"이 나옵니다. 14-5 에서 말한 머리글 그림 문제를 도구가 찾아낸 것입니다.
 - `tools/review/ebsi_add_check.py` 에서 `IGNORE = ("embedding",)` 를 `IGNORE = ()` 로 바꾸면 테스트 가운데 무엇이 실패할지 먼저 예상한 뒤 돌려 보세요(답: `test_embedding_difference_ignored`). 확인한 뒤에는 원래대로 되돌립니다.

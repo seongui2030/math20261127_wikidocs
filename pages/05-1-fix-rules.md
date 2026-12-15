@@ -22,7 +22,9 @@ python scripts\21_aihub_fix.py
        'R5_choices': 29, 'R6_stem_number': 50, 'excluded:R4': 68, 'ov_solution_md': 550, ...} | 해설 없음 남은 수: 0
 ```
 
-`R…` 은 규칙이 고친 개수, `ov_…` 은 손 보정(05-2) 개수, `excluded:…` 는 뺀 개수입니다. 아래에서 규칙마다 예시를 보입니다. 예시는 **실제 규칙 함수에 넣어 얻은 결과**입니다.
+`R…` 은 규칙이 고친 개수, `ov_…` 은 손 보정(05-2) 개수, `excluded:…` 는 뺀 개수입니다.
+
+1권 실습 압축파일로 따라 하면 손 보정 묶음(05-2)이 들어 있지 않으므로, 직접 받은 AI Hub 데이터로 04 를 실행한 뒤 이 명령을 돌리면 `5674 -> 5606행`, `'R6_stem_number': 88`, `해설 없음 남은 수: 719` 가 나옵니다. `ov_…` 이 없고, 필자가 손 보정으로 빼거나 해설을 채운 문항이 그대로 남기 때문입니다. 규칙 R1~R5 의 숫자는 위와 같습니다. 아래에서 규칙마다 예시를 보입니다. 예시는 **실제 규칙 함수에 넣어 얻은 결과**입니다.
 
 ## R1: 지문에 남은 소문항 번호
 
@@ -200,7 +202,7 @@ def rule_choices(r) -> list[str] | None:
 ## R6: 지문 맨 앞의 원본 문항 번호
 
 ```python
-# R6 지문 맨 앞의 원본 문항 번호 ('03 다음 …', '3-1 다음 …', '$1-1$ 다음 …')
+# R6 지문 맨 앞의 원본 문항 번호 ('03 다음은 …', '3-1 다음 …', '$1-1$ 다음 …')
 STEM_NO = re.compile(r"^\s*(?:\d{1,3}(?:-\d)?|\$\d-\d\$)\.?\s+(?=(?:다음|아래|위|오른쪽|왼쪽|그림|표)\S*)")
 ```
 
@@ -261,6 +263,7 @@ STEM_NO = re.compile(r"^\s*(?:\d{1,3}(?:-\d)?|\$\d-\d\$)\.?\s+(?=(?:다음|아�
 
 ```powershell
 New-Item -ItemType Directory -Force data\try | Out-Null
+[Console]::OutputEncoding = [Text.Encoding]::UTF8          # 파이프로 넘긴 한글이 깨지지 않게(05-4)
 python scripts\21_aihub_fix.py --out data\try\aihub_A_fixed.jsonl --list sub | Select-Object -First 12
 ```
 
