@@ -92,3 +92,4 @@
   - [16-6. 바이브 코딩 실제 기록: 하루 동안의 대화](pages/16-6-vibe-log.md)
   - [16-7. 리허설이 찾은 결함 고치기: 보기가 그림인 문항](pages/16-7-choice-figure-fix.md)
   - [16-8. 위키독스 책 쓰기: 점검 도구, 표지, 캐릭터](pages/16-8-wikidocs-book.md)
+  - [16-9. 발표 슬라이드 50장: Gamma 10장씩 다섯 번 만들고 Google Slides 에서 합치기](pages/16-9-gamma-rounds.md)
