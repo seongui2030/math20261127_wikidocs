@@ -1,0 +1,12 @@
+{
+  "name": "math-biseo-workshop-slides",
+  "private": true,
+  "description": "수학 비서 1·2권 교사 연수 PowerPoint 생성기",
+  "scripts": {
+    "book1": "node deck1.js",
+    "book2": "node deck2.js"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}

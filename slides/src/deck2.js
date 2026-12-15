@@ -1,6 +1,7 @@
 // 수학 비서 2권 교사 연수 슬라이드
-const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js");
 const K = require("./common");
+const applyTheme = K.loadApplyTheme();
+const OUT = K.outPath(2, "math-biseo-book2-workshop.pptx");
 const { B2 } = K;
 const A = (f) => B2 + "/" + f;
 
@@ -342,7 +343,7 @@ const A = (f) => B2 + "/" + f;
   K.shot(s, C, A("cover-v2.png"), 9.6, 0.6, 3.2, 6.2, { alt: "2권 표지, 오른쪽 아래 책 주소 QR" });
   s.addNotes("03-5, 05-5 를 바탕으로 수업 계획을 나눕니다. 표지 QR 로 책을 바로 열 수 있습니다. 앱을 만든 원리는 1권(wikidocs.net/book/22617).");
 
-  await pres.writeFile({ fileName: "math-biseo-book2-workshop.pptx" });
-  await applyTheme("math-biseo-book2-workshop.pptx", K.THEME);
-  console.log("ok", pres.slides.length);
+  await pres.writeFile({ fileName: OUT });
+  await applyTheme(OUT, K.THEME);
+  console.log("ok", pres.slides.length, OUT);
 })();

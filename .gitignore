@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+slides/src/node_modules/
+slides/src/package-lock.json
+~$*

@@ -3,8 +3,37 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 
-const B1 = "D:/math20261127_wikidocs/assets";
-const B2 = "D:/math20261127_wikidocs_handon/assets";
+// 경로는 모두 이 파일 자리에서 계산한다(다른 PC·드라이브에서도 그대로).
+//   1권 저장소 = slides/src 의 두 단계 위, 2권 저장소 = 1권 저장소 옆(또는 BOOK2_DIR)
+const BOOK1 = path.resolve(__dirname, "..", "..");
+const BOOK2 = process.env.BOOK2_DIR ? path.resolve(process.env.BOOK2_DIR)
+                                    : path.resolve(BOOK1, "..", "math20261127_wikidocs_handon");
+const B1 = path.join(BOOK1, "assets").split(path.sep).join("/");
+const B2 = path.join(BOOK2, "assets").split(path.sep).join("/");
+if (!fs.existsSync(B2)) {
+  throw new Error("2권 그림 폴더가 없습니다: " + B2 + "\n2권 저장소를 1권 저장소 옆에 두거나 BOOK2_DIR 환경변수로 알려 주세요.");
+}
+
+// pptx 스킬의 apply_theme.js (PPTX_SKILL = 스킬 폴더). pptxgenjs 와 jszip 은 이 폴더의 node_modules 에서 찾게 NODE_PATH 를 준다.
+function loadApplyTheme() {
+  const dir = process.env.PPTX_SKILL;
+  if (!dir || !fs.existsSync(path.join(dir, "scripts", "apply_theme.js"))) {
+    throw new Error("PPTX_SKILL 환경변수에 pptx 스킬 폴더를 주세요(scripts/apply_theme.js 가 있는 곳).");
+  }
+  if (!process.env.NODE_PATH) {
+    throw new Error("NODE_PATH 를 slides/src/node_modules 로 주세요. 없으면 테마 적용 단계가 jszip 을 찾지 못합니다.");
+  }
+  return require(path.join(dir, "scripts", "apply_theme.js")).applyTheme;
+}
+
+// 만든 파일을 둘 곳: 1권 → 1권 slides/, 2권 → 2권 slides/
+// SLIDES_OUT 을 주면 그 폴더에 만든다(시험용·PowerPoint 로 열어 둔 파일을 덮어쓰지 않을 때).
+function outPath(book, name) {
+  const dir = process.env.SLIDES_OUT ? path.resolve(process.env.SLIDES_OUT)
+                                     : path.join(book === 1 ? BOOK1 : BOOK2, "slides");
+  fs.mkdirSync(dir, { recursive: true });
+  return path.join(dir, name);
+}
 const CRIT = B1 + "/critters";
 
 const HEX = { ink: "422C32", pen: "343CB2", kraft: "E8C086", lime: "96DE46", green: "28964A",
@@ -156,4 +185,4 @@ function code(slide, C, s, x, y, w, h, size = 14) {
     valign: "middle", margin: 0, isTextBox: true });
 }
 
-module.exports = { HEX, THEME, B1, B2, CRIT, makeDeck, card, numBadge, text, bullets, stat, shot, critter, flow, code, pngSize };
+module.exports = { HEX, THEME, BOOK1, BOOK2, B1, B2, CRIT, loadApplyTheme, outPath, makeDeck, card, numBadge, text, bullets, stat, shot, critter, flow, code, pngSize };

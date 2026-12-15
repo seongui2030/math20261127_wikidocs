@@ -1,6 +1,7 @@
 // 수학 비서 1권 교사 연수 슬라이드
-const { applyTheme } = require(process.env.PPTX_SKILL + "/scripts/apply_theme.js");
 const K = require("./common");
+const applyTheme = K.loadApplyTheme();
+const OUT = K.outPath(1, "math-biseo-book1-workshop.pptx");
 const { B1, B2 } = K;
 
 (async () => {
@@ -302,7 +303,7 @@ const { B1, B2 } = K;
   K.shot(s, C, B1 + "/cover-v2.png", 9.6, 0.6, 3.2, 6.2, { alt: "1권 표지, 오른쪽 아래 책 주소 QR" });
   s.addNotes("표지 오른쪽 아래 QR 을 찍으면 위키독스 1권이 열립니다. 직접 해 보실 분은 2권 연수로 이어 갑니다.");
 
-  await pres.writeFile({ fileName: "math-biseo-book1-workshop.pptx" });
-  await applyTheme("math-biseo-book1-workshop.pptx", K.THEME);
-  console.log("ok", pres.slides.length);
+  await pres.writeFile({ fileName: OUT });
+  await applyTheme(OUT, K.THEME);
+  console.log("ok", pres.slides.length, OUT);
 })();
