@@ -24,7 +24,7 @@
 | `tools/make_cover.py` | 표지 그리기, 동물 부품·QR 얹기 | 5, 7 |
 | `tools/critters.py` | 볼펜 선화 동물 부품 만들기 | 6 |
 | `tests/test_critters.py` | 동물 부품 테스트 12개 | 6 |
-| `tests/test_make_cover.py` | 표지 합성·QR 테스트 9개 | 6, 7 |
+| `tests/test_make_cover.py` | 표지 합성·QR 테스트 13개 | 6, 7 |
 | `.claude/skills/critter/SKILL.md` | 동물을 하나 더하는 스킬 | 8 |
 | `tools/cover_critters_plan.md` | 표지·캐릭터·QR 계획서 | 전체 |
 | `tools/cover_prompt.md` | 같은 표지를 다른 도구로 만들 때 붙여 넣는 지시문 | 5 |
@@ -411,7 +411,7 @@ python -m unittest tests.test_critters tests.test_make_cover
 ```
 
 ```text
-Ran 21 tests in 1.427s
+Ran 25 tests in 2.046s
 OK
 ```
 
@@ -424,7 +424,7 @@ OK
         self.assertEqual(placed, {})
 ```
 
-옵션을 주지 않으면 표지가 **한 점도** 바뀌지 않습니다. 이미 올린 1·2권 표지를 다시 만들어도 예전과 같다는 보장입니다. 2권 저장소에는 옵션이 없는 예전 판 `make_cover.py` 가 그대로 있습니다.
+옵션을 주지 않으면 표지가 **한 점도** 바뀌지 않습니다. 이미 올린 1·2권 표지를 다시 만들어도 예전과 같다는 보장입니다. 2권은 위쪽 라벨이 1권보다 길어(x 578 까지) 1권 자리에 고양이를 두면 라벨을 가립니다. 실제로 도구가 `cat 가 label 글자를 가립니다` 로 멈췄습니다. 그래서 자리 표를 책마다 따로 두었습니다(`PLACES_BY_BOOK`, 2권은 고양이·햄스터를 오른쪽으로). 테스트는 2권 동물이 글자를 가리지 않는지, 동물끼리 겹치지 않는지도 봅니다. 같은 `make_cover.py` 를 1·2권 저장소에 둡니다.
 
 QR 테스트는 `qrcode`·`zxing-cpp` 가 없으면 건너뜁니다(`skipUnless`). 표지만 만드는 사람에게 두 패키지를 강요하지 않습니다.
 
@@ -480,8 +480,8 @@ QR 테스트는 `qrcode`·`zxing-cpp` 가 없으면 건너뜁니다(`skipUnless`
 | 점검 도구 | `check_ebook.py`(전자책 오류), `check_publish.py`(비밀 값·아이디·TOC·분량), 끝 줄 "올려도 됨" |
 | 스킬 | `/book-publish`(게시 8단계), `/critter`(동물 하나 더하기) |
 | 표지 | 코드로 그림, 동물 부품 3개(투명 PNG), 책 주소 QR(다시 읽어 확인) |
-| 테스트 | `test_critters` 12개, `test_make_cover` 9개 |
-| 바꾸지 않은 것 | 앱 저장소, 이미 올린 `cover.png`, 2권 `make_cover.py` |
+| 테스트 | `test_critters` 12개, `test_make_cover` 13개 |
+| 바꾸지 않은 것 | 앱 저장소, 이미 올린 `cover.png` |
 | 사람이 할 일 | 위키독스 책 주소를 받으면 7절 명령으로 `cover-v2.png` → 책 설정에서 표지 올리기 → push → 위키독스 동기화 → 전자책 확인 |
 
 책을 쓰는 일도 앱 운영과 같은 원칙으로 했습니다. 규칙은 도구로 만들고, 셈은 코드가 하고, 바깥에 쓰는 일은 사람이 합니다.

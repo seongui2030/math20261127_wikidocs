@@ -11,7 +11,7 @@
 그림은 모두 이 스크립트가 선으로 직접 그린다(외부 그림 없음): 학습 사다리(하·중·상), 채점 휴대폰, 포물선 그래프,
 삼각자·각도기, 공책과 연필. 하단은 상자 없이 '초등학교 ∞ 중학교 ∞ 고등학교'.
 캐릭터는 이 스크립트가 그리지 않는다. 부품 폴더의 PNG 만 읽어 글자와 겹치지 않는 자리에 붙인다(겹치면 멈춤).
-필요: pip install pillow (QR 을 넣을 때만 qrcode zxing-cpp 도), Windows 글꼴 맑은 고딕(malgun.ttf, malgunbd.ttf). 2권 저장소에는 --critters·--qr 이 없는 예전 판이 있다(옵션 없이 돌리면 두 판의 표지는 같다).
+필요: pip install pillow (QR 을 넣을 때만 qrcode zxing-cpp 도), Windows 글꼴 맑은 고딕(malgun.ttf, malgunbd.ttf). 1권·2권 저장소에 같은 파일을 둔다. 동물 자리는 책마다 PLACES_BY_BOOK.
 """
 from __future__ import annotations
 
@@ -276,6 +276,14 @@ PLACES = {
     "hamster": (676, 206, 112),    # 방 오른쪽 위, 윗선에 걸터앉음
     "bear": (520, 1008, 190),      # 부제 둘째 줄 오른쪽, 물결선 위에 엎드림
 }
+PLACES_BY_BOOK = {
+    1: PLACES,
+    2: {                           # 2권은 위쪽 라벨이 x 578 까지 길어 고양이·햄스터를 오른쪽으로
+        "cat": (600, 206, 120),
+        "hamster": (744, 206, 104),
+        "bear": (520, 1008, 190),
+    },
+}
 QR_BOX = (752, 792)                # QR 왼쪽 위 (크기는 140px 이상, 아래에 '책 읽기')
 QR_MIN = 140
 QR_LABEL = "책 읽기"
@@ -322,16 +330,17 @@ def read_qr(img: Image.Image) -> list[str]:
 
 
 def add_extras(img: Image.Image, boxes: dict, critters_dir: Path | None = None,
-               qr: str | None = None) -> tuple[Image.Image, dict]:
+               qr: str | None = None, places: dict | None = None) -> tuple[Image.Image, dict]:
     """make() 결과 위에 동물 부품과 QR 을 얹는다. 둘 다 없으면 그림을 한 점도 바꾸지 않는다.
     돌려주는 것: (표지, 얹은 것들의 사각형 {이름: (x1, y1, x2, y2)})."""
     placed: dict = {}
+    places = PLACES if places is None else places
     if critters_dir is not None:
-        missing = [n for n in PLACES if not (Path(critters_dir) / f"{n}.png").exists()]
+        missing = [n for n in places if not (Path(critters_dir) / f"{n}.png").exists()]
         if missing:
             raise SystemExit(f"동물 부품이 없습니다: {', '.join(missing)} ({critters_dir}). "
                              f"먼저 만드세요: python tools/critters.py --parts {critters_dir}")
-        for name, (left, bottom, width) in PLACES.items():
+        for name, (left, bottom, width) in places.items():
             placed[name] = _paste_part(img, Path(critters_dir) / f"{name}.png", left, bottom, width)
     if qr:
         code = make_qr(qr)
@@ -361,7 +370,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     boxes: dict = {}
     img = make(a.book, boxes)
-    img, placed = add_extras(img, boxes, a.critters, a.qr)
+    img, placed = add_extras(img, boxes, a.critters, a.qr, PLACES_BY_BOOK[a.book])
     a.out.parent.mkdir(parents=True, exist_ok=True)
     img.save(a.out, optimize=True)
     print("저장:", a.out, img.size)

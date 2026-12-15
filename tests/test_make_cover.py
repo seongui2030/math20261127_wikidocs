@@ -98,6 +98,35 @@ class CoverTest(unittest.TestCase):
             with Image.open(prev) as im:
                 self.assertEqual(im.size, (154, 200))
 
+    # --- 약속 4: 책마다 자리 표가 따로 있고, 동물끼리도 겹치지 않는다
+    def test_book1_places_unchanged(self):
+        self.assertEqual(M.PLACES_BY_BOOK[1], {"cat": (500, 206, 128), "hamster": (676, 206, 112),
+                                               "bear": (520, 1008, 190)})
+
+    def test_book2_critters_cover_no_text(self):
+        boxes2 = {}
+        base2 = M.make(2, boxes2)
+        out, placed = M.add_extras(base2, boxes2, critters_dir=self.parts, places=M.PLACES_BY_BOOK[2])
+        self.assertEqual(set(placed), set(critters.ANIMALS))
+        for name, box in placed.items():
+            self.assertTrue(0 <= box[0] < box[2] <= M.W and 0 <= box[1] < box[3] <= M.H, name)
+            for tname, tbox in boxes2.items():
+                self.assertFalse(intersects(box, tbox), f"2권 {name} 가 {tname} 글자를 가림")
+
+    def test_critters_do_not_overlap_each_other(self):
+        for book, places in M.PLACES_BY_BOOK.items():
+            out, placed = M.add_extras(self.base.copy(), {}, critters_dir=self.parts, places=places)
+            names = sorted(placed)
+            for i, a in enumerate(names):
+                for b in names[i + 1:]:
+                    self.assertFalse(intersects(placed[a], placed[b]), f"{book}권 {a}·{b} 겹침")
+
+    def test_main_book2_with_critters(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "cover-v2.png"
+            M.main(["--book", "2", "--out", str(out), "--critters", str(self.parts)])
+            self.assertTrue(out.exists())
+
     def test_main_without_new_options_still_works(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "cover.png"
