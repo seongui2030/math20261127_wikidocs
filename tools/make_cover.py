@@ -3,11 +3,15 @@
     python tools/make_cover.py --book 2                 # 2권 -> assets/cover.png
     python tools/make_cover.py --book 1                 # 1권 (1권 저장소에서 실행)
     python tools/make_cover.py --book 2 --preview 작게.png   # 썸네일(154x200)도 함께
+    python tools/make_cover.py --book 1 --out assets/cover-v2.png --critters assets/critters --qr 〈책 주소〉
+        # 캐릭터 부품(tools/critters.py --parts 로 만든 투명 PNG)을 얹고, 오른쪽 아래에 책 주소 QR 을 넣는다.
+        # QR 은 만든 뒤 zxing-cpp 로 다시 읽어 같은지 확인한다. 두 옵션이 없으면 표지는 예전과 같다.
 
 느낌: 크래프트지(베이지) 바탕 + 파란 볼펜 선화 + 점선 연결 + 짙은 갈색 입체 제목 + 연두 형광펜.
 그림은 모두 이 스크립트가 선으로 직접 그린다(외부 그림 없음): 학습 사다리(하·중·상), 채점 휴대폰, 포물선 그래프,
 삼각자·각도기, 공책과 연필. 하단은 상자 없이 '초등학교 ∞ 중학교 ∞ 고등학교'.
-필요: pip install pillow, Windows 글꼴 맑은 고딕(malgun.ttf, malgunbd.ttf). 1권·2권 저장소에 같은 파일을 둔다.
+캐릭터는 이 스크립트가 그리지 않는다. 부품 폴더의 PNG 만 읽어 글자와 겹치지 않는 자리에 붙인다(겹치면 멈춤).
+필요: pip install pillow (QR 을 넣을 때만 qrcode zxing-cpp 도), Windows 글꼴 맑은 고딕(malgun.ttf, malgunbd.ttf). 2권 저장소에는 --critters·--qr 이 없는 예전 판이 있다(옵션 없이 돌리면 두 판의 표지는 같다).
 """
 from __future__ import annotations
 
@@ -182,7 +186,19 @@ def highlighter(d, x1, y1, x2, y2):
     d.polygon([(x1, y1 + 4), (x2, y1), (x2 + 6, y2), (x1 - 4, y2 + 4)], fill=LIME)
 
 
-def make(book: int) -> Image.Image:
+def _grow(boxes: dict | None, name: str, box) -> None:
+    """글자가 차지한 사각형을 boxes[name] 에 더한다(합집합). 동물·QR 이 글자를 가리지 않게 검사할 때 씀."""
+    if boxes is None:
+        return
+    x1, y1, x2, y2 = (round(v) for v in box)
+    if name in boxes:
+        a = boxes[name]
+        x1, y1, x2, y2 = min(a[0], x1), min(a[1], y1), max(a[2], x2), max(a[3], y2)
+    boxes[name] = (x1, y1, x2, y2)
+
+
+def make(book: int, boxes: dict | None = None) -> Image.Image:
+    """표지 한 장. boxes 를 주면 글자 영역(label·title·sub1·sub2·school)을 적어 준다(그림은 같음)."""
     cfg = BOOKS[book]
     img = paper()
     d = ImageDraw.Draw(img)
@@ -192,6 +208,7 @@ def make(book: int) -> Image.Image:
     tw = d.textlength(cfg["label"], font=f_lab)
     d.rounded_rectangle([60, 52, 60 + tw + 48, 104], radius=26, fill=INK)
     d.text((84, 58), cfg["label"], font=f_lab, fill=PAPER_LIGHT)
+    _grow(boxes, "label", (60, 52, 60 + tw + 48, 104))
 
     # 그림 영역: 방 안의 선(원근) + 아이콘 + 가운데로 모이는 점선
     pen(d, [(30, 150), (110, 200), (812, 200), (892, 150)], 4)
@@ -209,11 +226,15 @@ def make(book: int) -> Image.Image:
     # 제목 + 배지('1권'·'2권')
     f_title = font(FONT_B, 140)
     block_text(d, (60, 592), cfg["title"], f_title, depth=8)
+    tb = d.textbbox((60, 592), cfg["title"], font=f_title)
+    _grow(boxes, "title", (tb[0], tb[1], tb[2] + 8, tb[3] + 8))
     if cfg["badge"]:
         f_badge = font(FONT_B, 72)
         bx = 60 + d.textlength(cfg["title"], font=f_title) + 30
         highlighter(d, bx - 10, 716, bx + d.textlength(cfg["badge"], font=f_badge) + 10, 764)
         block_text(d, (bx, 678), cfg["badge"], f_badge, depth=4)
+        bb = d.textbbox((bx, 678), cfg["badge"], font=f_badge)
+        _grow(boxes, "title", (bx - 14, bb[1], bb[2] + 16, 768))
 
     # 부제목 (첫 줄에 형광펜)
     f_sub = font(FONT_B, 38)
@@ -222,7 +243,9 @@ def make(book: int) -> Image.Image:
         lw = d.textlength(line, font=f_sub)
         if i == 0:
             highlighter(d, 56, y + 24, 64 + lw, y + 52)
+            _grow(boxes, "sub1", (52, y + 24, 70 + lw, y + 56))
         d.text((60, y), line, font=f_sub, fill=INK)
+        _grow(boxes, f"sub{i + 1}", d.textbbox((60, y), line, font=f_sub))
         y += 56
 
     # 아래 물결선
@@ -236,26 +259,128 @@ def make(book: int) -> Image.Image:
     x = (W - (sum(widths) + gap * 2)) / 2
     for i, (w_, ww) in enumerate(zip(words, widths)):
         d.text((x, 1068), w_, font=f_sch, fill=INK)
+        _grow(boxes, "school", d.textbbox((x, 1068), w_, font=f_sch))
         x += ww
         if i < 2:
             infinity(d, x + gap / 2, 1100, 20, 5)
+            _grow(boxes, "school", (x + gap / 2 - 36, 1080, x + gap / 2 + 36, 1120))
             x += gap
     return img
 
 
-def main():
+# ------------------------------------------------------------------ 동물 부품·QR 얹기
+# 동물 부품(tools/critters.py --parts 로 만든 투명 PNG, 또는 같은 이름·형식의 다른 그림)을 놓을 자리.
+# (왼쪽 x, 아래 y, 가로) — 아래 y 를 기준으로 두어 부품 세로가 달라져도 '앉은 자리'가 같다.
+PLACES = {
+    "cat": (500, 206, 128),        # 방 윗선 너머로 빼꼼
+    "hamster": (676, 206, 112),    # 방 오른쪽 위, 윗선에 걸터앉음
+    "bear": (520, 1008, 190),      # 부제 둘째 줄 오른쪽, 물결선 위에 엎드림
+}
+QR_BOX = (752, 792)                # QR 왼쪽 위 (크기는 140px 이상, 아래에 '책 읽기')
+QR_MIN = 140
+QR_LABEL = "책 읽기"
+
+
+def _paste_part(img: Image.Image, path: Path, left: int, bottom: int, width: int):
+    with Image.open(path) as p:
+        p = p.convert("RGBA")
+        h = round(p.height * width / p.width)
+        p = p.resize((width, h), Image.LANCZOS)
+        top = bottom - h
+        img.paste(p, (left, top), p)
+        return (left, top, left + width, bottom)
+
+
+def make_qr(url: str) -> Image.Image:
+    """QR 코드를 코드로 만든다(오류 정정 M, 여백 4칸). 짙은 갈색 점, 크림 바탕. 한 변 QR_MIN px 이상."""
+    try:
+        import qrcode
+    except ImportError:
+        raise SystemExit("QR 을 만들려면 먼저: pip install qrcode")
+    q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, border=4, box_size=1)
+    q.add_data(url)
+    q.make(fit=True)
+    m = q.get_matrix()                                  # 여백 포함 칸 목록 (True = 검은 칸)
+    n = len(m)
+    cell = max(1, -(-QR_MIN // n))                      # 올림: n 칸 x cell >= QR_MIN
+    im = Image.new("RGB", (n * cell, n * cell), (250, 238, 214))
+    d = ImageDraw.Draw(im)
+    for r, row in enumerate(m):
+        for c, v in enumerate(row):
+            if v:
+                d.rectangle([c * cell, r * cell, (c + 1) * cell - 1, (r + 1) * cell - 1], fill=INK)
+    return im
+
+
+def read_qr(img: Image.Image) -> list[str]:
+    """표지에서 QR 을 다시 읽는다(zxing-cpp). 표지에 넣은 주소가 그대로 읽히는지 확인용."""
+    try:
+        import zxingcpp
+    except ImportError:
+        raise SystemExit("QR 을 다시 읽으려면: pip install zxing-cpp")
+    return [r.text for r in zxingcpp.read_barcodes(img)]
+
+
+def add_extras(img: Image.Image, boxes: dict, critters_dir: Path | None = None,
+               qr: str | None = None) -> tuple[Image.Image, dict]:
+    """make() 결과 위에 동물 부품과 QR 을 얹는다. 둘 다 없으면 그림을 한 점도 바꾸지 않는다.
+    돌려주는 것: (표지, 얹은 것들의 사각형 {이름: (x1, y1, x2, y2)})."""
+    placed: dict = {}
+    if critters_dir is not None:
+        missing = [n for n in PLACES if not (Path(critters_dir) / f"{n}.png").exists()]
+        if missing:
+            raise SystemExit(f"동물 부품이 없습니다: {', '.join(missing)} ({critters_dir}). "
+                             f"먼저 만드세요: python tools/critters.py --parts {critters_dir}")
+        for name, (left, bottom, width) in PLACES.items():
+            placed[name] = _paste_part(img, Path(critters_dir) / f"{name}.png", left, bottom, width)
+    if qr:
+        code = make_qr(qr)
+        x, y = QR_BOX
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([x - 8, y - 8, x + code.width + 8, y + code.height + 44], radius=12,
+                            fill=(250, 238, 214), outline=PEN, width=3)
+        img.paste(code, (x, y))
+        f = font(FONT_B, 24)
+        tw = d.textlength(QR_LABEL, font=f)
+        d.text((x + (code.width - tw) / 2, y + code.height + 6), QR_LABEL, font=f, fill=INK)
+        placed["qr"] = (x - 8, y - 8, x + code.width + 8, y + code.height + 44)
+    for name, box in placed.items():                                   # 마지막 점검: 글자를 가리면 멈춤
+        for tname, tb in boxes.items():
+            if box[0] < tb[2] and tb[0] < box[2] and box[1] < tb[3] and tb[1] < box[3]:
+                raise SystemExit(f"{name} 가 {tname} 글자를 가립니다. PLACES·QR_BOX 를 고치세요.")
+    return img, placed
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--book", type=int, choices=[1, 2], default=2)
     ap.add_argument("--out", type=Path, default=ROOT / "assets" / "cover.png")
     ap.add_argument("--preview", type=Path)
-    a = ap.parse_args()
-    img = make(a.book)
+    ap.add_argument("--critters", type=Path, help="동물 부품 폴더 (예: assets/critters). 없으면 동물 없이")
+    ap.add_argument("--qr", help="QR 에 넣을 주소 (위키독스 책 주소). 없으면 QR 없이")
+    a = ap.parse_args(argv)
+    boxes: dict = {}
+    img = make(a.book, boxes)
+    img, placed = add_extras(img, boxes, a.critters, a.qr)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     img.save(a.out, optimize=True)
     print("저장:", a.out, img.size)
+    if a.qr:
+        got = read_qr(img) if _has("zxingcpp") else None
+        if got is None:
+            print("QR 다시 읽기: 건너뜀 (pip install zxing-cpp)")
+        elif got != [a.qr]:
+            raise SystemExit(f"QR 을 다시 읽으니 {got} — 넣은 주소와 다릅니다.")
+        else:
+            print("QR 다시 읽기: 같음")
     if a.preview:
         img.resize((154, 200), Image.LANCZOS).save(a.preview)
         print("썸네일:", a.preview)
+
+
+def _has(module: str) -> bool:
+    import importlib.util
+    return importlib.util.find_spec(module) is not None
 
 
 if __name__ == "__main__":

@@ -68,7 +68,17 @@ python tools/check_publish.py --extra $space
 python tools/make_cover.py --book 1      # 1권 저장소. 2권은 --book 2
 ```
 
-`assets/cover.png`(922×1200)가 바뀐다. 표지는 위키독스 책 설정에서 사용자가 직접 올린다. 이미 올린 표지를 바꾸는 것이면 W-그림 규칙대로 새 이름도 생각한다.
+캐릭터와 책 주소 QR 을 넣은 새 표지(1권, 책 주소가 생긴 뒤):
+
+```powershell
+pip install qrcode zxing-cpp
+python tools/critters.py --parts assets/critters        # 투명 PNG 부품 3장
+python tools/make_cover.py --book 1 --out assets/cover-v2.png --preview 작게.png --critters assets/critters --qr 〈책 주소〉
+```
+
+끝에 `QR 다시 읽기: 같음` 이 나와야 한다. 글자와 겹치면 멈추므로 PLACES 를 고친다. 주소는 인자로만 주고 파일에 적지 않는다.
+
+`assets/cover.png`(922×1200)가 바뀐다(--out 을 주면 그 파일). 표지는 위키독스 책 설정에서 사용자가 직접 올린다. 이미 올린 표지를 바꾸는 것이면 W-그림 규칙대로 새 이름도 생각한다.
 
 ### 6. 출간 전 확인 (전자책을 처음 만들거나 큰 수정 뒤)
 

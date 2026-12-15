@@ -91,3 +91,4 @@
   - [16-5. 리허설과 운영 절차](pages/16-5-rehearsal.md)
   - [16-6. 바이브 코딩 실제 기록: 하루 동안의 대화](pages/16-6-vibe-log.md)
   - [16-7. 리허설이 찾은 결함 고치기: 보기가 그림인 문항](pages/16-7-choice-figure-fix.md)
+  - [16-8. 위키독스 책 쓰기: 점검 도구, 표지, 캐릭터](pages/16-8-wikidocs-book.md)

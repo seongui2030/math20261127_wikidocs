@@ -301,7 +301,7 @@ Remove-Item env:SUPABASE_URL, env:SUPABASE_PUBLISHABLE_KEY, env:SUPABASE_SERVICE
 키가 남은 창에서 체험 모드(`$env:DEMO="on"`)를 켜면 앱이 멈춥니다.
 
 ```text
-[중단] 운영 설정(…)이 있는 서버에서는 체험 모드(DEMO=on)를 켤 수 없습니다. 운영 서버라면 DEMO 변수를 지우세요. 체험용이라면 Supabase 변수가 없는 PowerShell 창이나 별도 Space 에서 실행하세요.
+[중단] 운영 설정(…)이 있는 서버에서는 체험 모드(DEMO=on)를 켤 수 없습니다. 운영 서버라면 DEMO 변수를 지우세요. 체험용이라면 Supabase 변수가 없는 PowerShell 창에서 실행하세요.
 ```
 
 체험 모드의 로그인은 **아무 계정이나 골라 들어가는 화면**입니다. 운영 키가 있는 곳(학교 Space 등)에서 이 화면이 열리면 누구나 교사·관리자로 들어갈 수 있으므로, 앱이 스스로 거부합니다(`demo.refuse_on_production`, 2권 02-5).

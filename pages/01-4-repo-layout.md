@@ -217,7 +217,7 @@ git check-ignore -v data\aihub_normalized\aihub_A.jsonl           # 어느 .giti
 python -m unittest discover -s tests                                 # Ran 433 tests ... OK (12-10 기준)
 ```
 
-1권 실습 압축파일(`math-ai-tutor-book1`, 12-15 판)로 따라 한다면 폴더가 git 저장소가 아니어서 `git` 명령이 `not a git repository` 로 멈춥니다. 압축을 푼 폴더(README 대로라면 `D:\book1\math-ai-tutor-book1`)로 가서 `git init` 과 `git add .` 를 한 번 한 뒤 위 명령을 실행합니다. 이때 추적 파일은 101개, 테스트는 `Ran 536 tests ... OK` 입니다.
+1권 실습 압축파일(`math-ai-tutor-book1`, 12-15 판)로 따라 한다면 폴더가 git 저장소가 아니어서 `git` 명령이 `not a git repository` 로 멈춥니다. 압축을 푼 폴더(README 대로라면 `D:\book1\math-ai-tutor-book1`)로 가서 `git init` 과 `git add .` 를 한 번 한 뒤 위 명령을 실행합니다. 이때 추적 파일은 101개, 테스트는 `Ran 537 tests ... OK` 입니다.
 
 `git check-ignore -v` 는 파일이 왜 올라가지 않는지 알려 줍니다. `.gitignore:2:data/` 처럼 막은 줄 번호와 규칙이 나옵니다. 올려야 할 파일이 안 올라가거나 올리면 안 될 파일이 올라갈 때 가장 먼저 쓰는 명령입니다.
 
