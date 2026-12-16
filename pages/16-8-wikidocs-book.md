@@ -24,7 +24,7 @@
 | `tools/make_cover.py` | 표지 그리기, 동물 부품·QR 얹기 | 5, 7 |
 | `tools/critters.py` | 볼펜 선화 동물 부품 만들기 | 6 |
 | `tests/test_critters.py` | 동물 부품 테스트 12개 | 6 |
-| `tests/test_make_cover.py` | 표지 합성·QR 테스트 13개 | 6, 7 |
+| `tests/test_make_cover.py` | 표지 합성·QR·A4 테스트 18개 | 6, 7 |
 | `.claude/skills/critter/SKILL.md` | 동물을 하나 더하는 스킬 | 8 |
 | `tools/cover_critters_plan.md` | 표지·캐릭터·QR 계획서 | 전체 |
 | `tools/cover_prompt.md` | 같은 표지를 다른 도구로 만들 때 붙여 넣는 지시문 | 5 |
@@ -404,6 +404,61 @@ QR 다시 읽기: 같음
 
 이미 위키독스에 올린 표지는 `cover.png` 입니다. 새 표지는 2절의 규칙대로 새 이름(`cover-v2.png`)으로 만듭니다.
 
+### 판매용 A4 표지: --a4 (12-16 추가)
+
+전자책을 팔려면 위키독스에 A4 크기 표지(PDF·JPG·PNG)를 보냅니다. 922×1200 은 A4 비율(1:1.414)이 아니고, 작은 그림을 키우면 볼펜 선과 QR 이 흐려집니다. 그래서 `--a4` 를 주면 **같은 그림을 2480×3508(300dpi) 판에 처음부터 다시 그리도록** 고쳤습니다.
+
+```python
+A4 = (2480, 3508)                 # 판매용 전자책 표지 (A4, 300dpi)
+A4_SCALE = A4[0] / W              # 가로를 꽉 채우는 배율 (약 2.69)
+```
+
+그리는 코드는 하나도 바꾸지 않았습니다. `ImageDraw` 를 감싼 `ScaledDraw` 가 922×1200 좌표를 받아 배율을 곱하고 가운데로 옮겨 그립니다.
+
+```python
+class ScaledDraw:
+    """ImageDraw 를 감싸 좌표·선 굵기·글자 크기를 s 배로 키우고 (ox, oy) 만큼 옮겨 그린다.
+    그리는 코드는 922x1200 좌표 그대로 쓰고, 길이·상자(textlength·textbbox)도 그 단위로 돌려준다."""
+
+    def _pt(self, x, y):
+        return (self.ox + x * self.s, self.oy + y * self.s)
+
+    def _f(self, f):
+        key = (f.path, f.size)
+        if key not in self._fonts:
+            self._fonts[key] = ImageFont.truetype(f.path, round(f.size * self.s))
+        return self._fonts[key]
+
+    def textlength(self, text, font=None):
+        return self.d.textlength(text, font=self._f(font)) / self.s
+
+
+def _canvas(img: Image.Image, s: float):
+    """img 위에 922x1200 좌표로 그릴 붓. s 가 1 이고 크기가 원래와 같으면 그냥 ImageDraw (예전과 똑같음)."""
+    d = ImageDraw.Draw(img)
+    if s == 1 and img.size == (W, H):
+        return d
+    return ScaledDraw(d, s, (img.width - W * s) / 2, (img.height - H * s) / 2)
+```
+
+- 글자 크기도 배율만큼 키운 글꼴로 다시 만듭니다. 그림을 키운 것이 아니라 **큰 글꼴로 새로 쓴 것**이라 글자 가장자리가 선명합니다.
+- `textlength`·`textbbox` 는 다시 922×1200 단위로 나눠 돌려줍니다. 그래서 글자 상자(`boxes`)로 동물·QR 이 글자를 가리는지 세는 코드(6절)가 A4 에서도 그대로 돕니다.
+- 가로를 꽉 채우면 세로가 남습니다(1200×2.69 ≈ 3227). 남는 위아래는 크래프트지 바탕으로 채웁니다.
+- `--a4` 를 주지 않으면 `_canvas` 가 예전 `ImageDraw` 를 그대로 돌려줍니다. 이미 올린 922×1200 표지는 한 점도 바뀌지 않습니다.
+- 제목 입체 그림자는 1px 씩 겹쳐 그리던 것이라 2.69배로 키우니 계단이 보였습니다. 배율만큼 더 잘게 겹치도록 고쳤습니다.
+
+```powershell
+python tools/make_cover.py --book 1 --a4 --out 〈A4 표지.png〉 --preview 작게.png --critters assets/critters --qr 〈책 주소〉
+```
+
+```text
+저장: 〈A4 표지.png〉 (2480, 3508)
+QR 다시 읽기: 같음
+썸네일: 작게.png
+```
+
+A4 표지는 위키독스에 메일로 보내는 파일이라 책 저장소에 넣지 않았습니다(초본 PDF 처럼 저장소 밖 폴더에 둡니다). 테스트(`A4CoverTest`)는 먼저 써서 5개가 실패하는 것을 본 뒤 만들었습니다. 크기가 2480×3508 인지, 글자·동물·QR 자리가 922×1200 판과 3px 안에서 같은지, 제목 자리에 잉크가 실제로 많이 찍혔는지(빈 그림이 아닌지), QR 이 원래 크기와 휴대폰 화면 크기(620×877)로 줄인 그림 모두에서 읽히는지, 썸네일 비율이 A4 인지를 봅니다.
+
 ### 테스트 먼저
 
 두 도구는 테스트를 먼저 쓰고 실패를 본 뒤 만들었습니다.
@@ -416,6 +471,8 @@ python -m unittest tests.test_critters tests.test_make_cover
 Ran 25 tests in 2.046s
 OK
 ```
+
+12-16 에 A4 테스트 5개를 더한 뒤에는 `Ran 30 tests` 입니다(`test_make_cover` 18개).
 
 표지 테스트에서 가장 중요한 것은 첫 번째입니다.
 
@@ -481,8 +538,8 @@ QR 테스트는 `qrcode`·`zxing-cpp` 가 없으면 건너뜁니다(`skipUnless`
 |---|---|
 | 점검 도구 | `check_ebook.py`(전자책 오류), `check_publish.py`(비밀 값·아이디·TOC·분량), 끝 줄 "올려도 됨" |
 | 스킬 | `/book-publish`(게시 8단계), `/critter`(동물 하나 더하기) |
-| 표지 | 코드로 그림, 동물 부품 3개(투명 PNG), 책 주소 QR(다시 읽어 확인) |
-| 테스트 | `test_critters` 12개, `test_make_cover` 13개 |
+| 표지 | 코드로 그림, 동물 부품 3개(투명 PNG), 책 주소 QR(다시 읽어 확인), 판매용 A4 판(`--a4`) |
+| 테스트 | `test_critters` 12개, `test_make_cover` 18개 |
 | 바꾸지 않은 것 | 앱 저장소, 이미 올린 `cover.png` |
 | 사람이 할 일 | 위키독스 책 주소를 받으면 7절 명령으로 `cover-v2.png` → 책 설정에서 표지 올리기 → push → 위키독스 동기화 → 전자책 확인 |
 
