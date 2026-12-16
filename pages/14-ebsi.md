@@ -39,29 +39,31 @@ AI Hub 문항으로 앱이 이미 돌아간다면 이 장은 건너뛰어도 됩
 
 ```
 EBSi PDF (mathA_mun_ER8UB6CG.pdf …)
-   │ rename_ebsi_pdfs.py            회차 이름으로 바꾸기 → 2020_03_hs1_problem.pdf    (14-1)
+   │ rename_ebsi_pdfs.py         (14-1) 회차 이름으로 바꾸기
+   │                                    → 2020_03_hs1_problem.pdf
    ▼
 data/ebsi/h1, h2, h3/              문제지·해설지 짝
-   │ 10_ebsi_chunk.py               2단 편집 → 문항 30개로 자르기                      (14-2)
+   │ 10_ebsi_chunk.py            (14-2) 2단 편집 → 문항 30개로 자르기
    ▼
 data/ebsi/chunks/
-   │ 11_ebsi_eqmap.py               수식 글꼴 코드 → LaTeX 글자 (1단계)                (14-3)
-   │ 12_ebsi_latex.py               좌표로 분수·지수·근호·연립 복원 (2단계)
+   │ 11_ebsi_eqmap.py            (14-3) 수식 글꼴 코드 → LaTeX 글자 (1단계)
+   │ 12_ebsi_latex.py                   좌표로 분수·지수·근호·연립 복원 (2단계)
    ▼
 data/ebsi/latex/                    문항 본문·보기·배점
-   │ 13_ebsi_solution.py            정답표 읽기 + 해설 자르기                          (14-4)
-   │ 14_ebsi_review.py              원본 해설 화면과 나란히 보고 사람이 확인
+   │ 13_ebsi_solution.py         (14-4) 정답표 읽기 + 해설 자르기
+   │ 14_ebsi_review.py                  원본 해설 화면과 나란히 보고 사람이 확인
    ▼
 data/ebsi/solutions/, review/
-   │ 15_ebsi_figures.py             문항 그림·문항 이미지 자르기                       (14-5)
-   │ 18_ebsi_solution_figures.py    해설 그림 자르기
+   │ 15_ebsi_figures.py          (14-5) 문항 그림·문항 이미지 자르기
+   │ 18_ebsi_solution_figures.py        해설 그림 자르기
    ▼
 data/ebsi/figures/
-   │ 16_ebsi_units.py               단원 태깅, 난이도 = 배점, 등급 A/B/C               (14-6)
-   │ 17_ebsi_build_load.py          questions 한 행씩 + 임베딩(bge-m3 1024차원)
+   │ 16_ebsi_units.py            (14-6) 단원 태깅, 난이도 = 배점, 등급 A/B/C
+   │ 17_ebsi_build_load.py              questions 한 행씩 + 임베딩(bge-m3 1024차원)
    ▼
-data/ebsi/load/ebsi_h1.jsonl …      ──► 06_load_supabase.py --dry-run ──► (선생님이) 적재
-                                     20_coverage_all.py  AI Hub 와 합친 단원별 표
+data/ebsi/load/ebsi_h1.jsonl …
+   ──► 06_load_supabase.py --dry-run ──► (선생님이) 적재
+   20_coverage_all.py  AI Hub 와 합친 단원별 표
 ```
 
 적재부터는 03~12장에서 만든 길을 그대로 씁니다. `06_load_supabase.py` 가 AI Hub 문항과 같은 `questions` 표에 넣습니다. 앱은 `source` 가 `ebsi` 인지 `aihub` 인지 따지지 않고 같은 영역·단원·난이도 카드로 보여 줍니다.

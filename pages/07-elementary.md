@@ -24,7 +24,8 @@ AI Hub 초등 라벨 zip (8,052문항)
    ▼
 aihub_A (글자로 완전 2,562) / aihub_B (그림 필요 3,449) / aihub_C (깨짐 2,041 → 버림)
    │                                  │
-   │ 21_aihub_fix.py --strict         │ 22_aihub_b_figures.py --strict   ← 07-3, 07-4, 07-5
+   │ 21_aihub_fix.py --strict         │ 22_aihub_b_figures.py --strict
+   │ (07-3, 07-4, 07-5)               │ (07-3, 07-4, 07-5)
    ▼                                  ▼
 elementary_A_fixed (1,571)        elementary_B_sel (1,810, 그림 1,985장)
    └───────────────┬──────────────────┘

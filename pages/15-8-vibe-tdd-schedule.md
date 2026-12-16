@@ -350,14 +350,15 @@ python scripts/neis_schedule_preview.py --csv "..\학사일정.csv"   # 올려 �
 도우미의 답: **넣어도 되지만 새 코드를 배포한 뒤에.** 지금 배포된 점심 카드 코드는 `MEAL_SCHOOL` 만 읽기 때문에, 먼저 지우면 점심 카드가 사라집니다.
 
 ```text
-① Supabase SQL Editor 에서 db/011_calendar_info.sql 실행   (먼저! 안 하면 '표시만' 저장이 실패)
-② python -m unittest  → Ran 482 tests … OK   (장면 10 뒤)
-③ git add … ; git commit -m "나이스 학사일정 불러오기"
-④ .\scripts\deploy_hf.ps1
-⑤ Space Settings > Variables: NEIS_SCHOOL = X00:0000000 추가
-⑥ MEAL_SCHOOL 삭제 → Restart
-⑦ 관리자 > [달력] 학사 일정 > [나이스에서 불러오기] → 미리보기 확인 → 저장
-⑧ 학생 화면 달력에서 일정 이름 확인, 오늘 점심 카드도 그대로인지 확인
+(1) Supabase SQL Editor 에서 db/011_calendar_info.sql 실행
+    (먼저! 안 하면 '표시만' 저장이 실패)
+(2) python -m unittest  → Ran 482 tests … OK   (장면 10 뒤)
+(3) git add … ; git commit -m "나이스 학사일정 불러오기"
+(4) .\scripts\deploy_hf.ps1
+(5) Space Settings > Variables: NEIS_SCHOOL = X00:0000000 추가
+(6) MEAL_SCHOOL 삭제 → Restart
+(7) 관리자 > [달력] 학사 일정 > [나이스에서 불러오기] → 미리보기 확인 → 저장
+(8) 학생 화면 달력에서 일정 이름 확인, 오늘 점심 카드도 그대로인지 확인
 ```
 
 `school_code()` 는 `NEIS_SCHOOL` 을 먼저, 없으면 `MEAL_SCHOOL` 을 읽습니다. 그래서 ⑤와 ⑥ 사이에 둘이 함께 있어도 문제없습니다. **새 값을 먼저 넣고, 옛 값을 나중에 지우는** 순서는 설정을 바꿀 때 늘 안전한 방법입니다.

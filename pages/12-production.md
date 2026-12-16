@@ -19,15 +19,20 @@
 ## 1. 한눈에 보기
 
 ```text
- 내 PC (준비하고 올리는 곳)                        인터넷 (학생이 쓰는 곳)
- ─────────────────────────                        ─────────────────────────
- db\001~011.sql ──(SQL Editor 에 붙여 넣기)──────▶ Supabase Database  표·권한·트리거        12-1
- data\…\*.jsonl ──(06 적재 · 07 퇴역)─────────────▶ Supabase Database  questions             12-2
- data\…\figures\*.png ──(Storage 화면에 올리기)───▶ Supabase Storage   figures 버킷          12-3
- Space Settings ──(Secrets·Variables 입력)───────▶ Hugging Face Space 환경변수              12-4
- git main ──(deploy_hf.ps1)───────────────────────▶ Hugging Face Space Docker 로 빌드·실행   12-5
-                                                         │
-                         학생 휴대폰 ──https──▶ Space(app.server) ──secret 키──▶ Supabase
+내 PC (준비하고 올리는 곳) ──▶ 인터넷 (학생이 쓰는 곳)
+
+12-1  db\001~011.sql
+        ──(SQL Editor 에 붙여 넣기)──▶ Supabase Database: 표·권한·트리거
+12-2  data\…\*.jsonl
+        ──(06 적재 · 07 퇴역)──▶ Supabase Database: questions
+12-3  data\…\figures\*.png
+        ──(Storage 화면에 올리기)──▶ Supabase Storage: figures 버킷
+12-4  Space Settings
+        ──(Secrets·Variables 입력)──▶ Hugging Face Space: 환경변수
+12-5  git main
+        ──(deploy_hf.ps1)──▶ Hugging Face Space: Docker 로 빌드·실행
+
+학생 휴대폰 ──https──▶ Space(app.server) ──secret 키──▶ Supabase
 ```
 
 - 학생 휴대폰은 **Space 하고만** 통신합니다. Supabase 에 직접 접속하지 않습니다. 그래서 정답·해설이 든 표와 학생 명단을 secret 키를 가진 서버만 읽게 할 수 있습니다(12-1 의 RLS).

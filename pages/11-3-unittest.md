@@ -298,7 +298,7 @@ class ImagesTest(unittest.TestCase):
 | 오류 신고 | `test_reports` (16), `test_report_lookup` (10) | 신고 저장·숨김, 신고 CSV → 로컬 원본 문항 찾기(13-1) |
 | 그림 | `test_images` (5) | Storage 그림 받기 |
 | 학사 일정·급식 | `test_school_calendar` (23), `test_neis_schedule` (27), `test_meal` (16) | CSV 학사 일정, 나이스 학사일정, 오늘 점심 카드 |
-| 데이터 | `test_area_names` (5), `test_elementary` (38) | 영역 카드 이름(수학Ⅰ→대수 등), 초등 3~6학년 정규화·단원·퇴역 안전장치 |
+| 데이터 | `test_area_names` (5), `test_elementary` (38) | 영역 카드 이름(수학I→대수 등), 초등 3~6학년 정규화·단원·퇴역 안전장치 |
 | 체험·연수 | `test_demo` (28), `test_practice_data` (9), `test_practice_zip` (9) | 체험 모드·안전장치, 예시 데이터, 실습 압축파일 |
 
 파일 이름만 보아도 앱의 어느 부분을 지키는지 알 수 있게 `test_<지키는 것>.py` 로 짓습니다. 새 기능을 만들면 새 파일을, 기존 기능을 고치면 그 파일에 테스트를 더합니다.

@@ -36,8 +36,8 @@ math20261127/
 ├─ tools/review/   손 보정 도구 (문항 글이 든 파일은 올리지 않음)
 ├─ docs/           설계·운영 문서
 ├─ .claude/skills/ AI 코딩 도우미용 작업 절차 (오류 신고 처리)
-├─ AGENTS.md       ★ 작업 규칙
-├─ PROJECT_STATUS.md  ★ 현재 상태 기록
+├─ AGENTS.md       (중요) 작업 규칙
+├─ PROJECT_STATUS.md  (중요) 현재 상태 기록
 ├─ DEPLOY.md       배포 안내
 ├─ Dockerfile      배포 서버 이미지
 ├─ requirements.txt 패키지 목록

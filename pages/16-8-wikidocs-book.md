@@ -294,9 +294,11 @@ def bear(p: Pen):
 ### 부품 만들기와 합성하기를 나눈다
 
 ```text
-tools/critters.py --parts assets/critters   →  hamster.png · cat.png · bear.png (투명 PNG)
-                                                       │
-tools/make_cover.py --critters assets/critters  ───────┘  읽기만 해서 자리에 붙임
+tools/critters.py --parts assets/critters
+   │  만들기: hamster.png · cat.png · bear.png (투명 PNG)
+   ▼
+tools/make_cover.py --critters assets/critters
+      합성하기: 위 PNG 를 읽기만 해서 자리에 붙임
 ```
 
 `make_cover.py` 는 `critters.py` 를 부르지 않고 부품 폴더의 PNG 만 읽습니다. 그래서

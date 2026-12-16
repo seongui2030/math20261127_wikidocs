@@ -47,8 +47,9 @@ Supabase → **Storage → New bucket** → 이름 `figures`, **Public bucket** 
 앱은 `FIGURE_BASE_URL + "/" + 경로` 로 그림을 받습니다.
 
 ```text
-https://〈프로젝트〉.supabase.co/storage/v1/object/public/figures/aihub/b/m1_000630_1.png
-└──────────────────── FIGURE_BASE_URL ─────────────────────────┘ └───── figure_path ─────┘
+FIGURE_BASE_URL = https://〈프로젝트〉.supabase.co/storage/v1/object/public/figures
+figure_path     = aihub/b/m1_000630_1.png
+→ FIGURE_BASE_URL + "/" + figure_path 가 그림 주소
 ```
 
 `FIGURE_BASE_URL` 은 **버킷 이름 `figures` 로 끝납니다.** Space 의 Variable 로 넣습니다(12-4).

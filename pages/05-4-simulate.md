@@ -136,10 +136,10 @@ M01 의 `level_fallback:high->mid` 는 상 문항이 떨어져 가장 가까운 
 ```
 04 정규화 결과
   │
-  ├─ 21: 규칙 R1~R6 ─┐
-  │                  ├─ 손 보정 묶음(aihub_ov_batch*.py) → aihub_overrides.jsonl
-  ├─ 22: B 고르기 ───┘   (판단과 근거를 파일에 남김, 언제든 다시 만들기)
-  │      + 그림 자르기
+  ├─ 21: 규칙 R1~R6
+  ├─ 22: B 고르기 + 그림 자르기
+  │      21·22 둘 다 손 보정 묶음(aihub_ov_batch*.py) → aihub_overrides.jsonl 을 씀
+  │      (판단과 근거를 파일에 남김, 언제든 다시 만들기)
   │
   ├─ sim_session: 가상 학생으로 단원별 동작 확인, 얇은 단원 찾기
   │

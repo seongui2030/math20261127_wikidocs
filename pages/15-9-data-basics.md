@@ -29,15 +29,20 @@
 ## 0. 한눈에 보기: 이 앱의 데이터 흐름
 
 ```text
- AI Hub 원본                    내 PC                           Supabase
- ───────────                    ─────                           ────────
- 문항마다 라벨 JSON 1개  ──04──▶  aihub_A_fixed.jsonl ──06──▶  [데이터베이스] questions 표
- (S3_중등_1_000630.json)          (한 줄 = 문항 1개)              (한 행 = 문항 1개)
-                                                                    │ figure_path = 'aihub/b/m1_000630_1.png'
- 문항 그림 PNG          ──22──▶  figures/m1_000630_1.png ─올리기─▶ [Storage] figures 버킷
-                                                                    │
- 학생 화면  ◀── app/store.py: 표를 JSON 으로 받음 ──────────────────┘
-            ◀── app/images.py: FIGURE_BASE_URL + figure_path 로 그림 받음
+문항 글
+  AI Hub 원본: 문항마다 라벨 JSON 1개 (S3_중등_1_000630.json)
+    ──04──▶ 내 PC: aihub_A_fixed.jsonl (한 줄 = 문항 1개)
+    ──06──▶ Supabase [데이터베이스] questions 표 (한 행 = 문항 1개)
+            figure_path = 'aihub/b/m1_000630_1.png'
+
+문항 그림
+  AI Hub 원본: 문항 그림 PNG
+    ──22──▶ 내 PC: figures/m1_000630_1.png
+    ──올리기──▶ Supabase [Storage] figures 버킷
+
+학생 화면
+  ◀── app/store.py: 표를 JSON 으로 받음
+  ◀── app/images.py: FIGURE_BASE_URL + figure_path 로 그림 받음
 ```
 
 세 그릇은 서로 **이어져** 있습니다. JSONL 한 줄이 표의 한 행이 되고, 표의 `figure_path` 칸에 적힌 글자가 Storage 속 그림의 위치를 가리킵니다.
@@ -384,8 +389,11 @@ PostgREST 에 요청할 때는 열쇠(API key)를 함께 보냅니다. **Secret 
 경로의 `/` 는 폴더처럼 보이지만, 실제로는 **이름의 일부**입니다(탐색기 화면은 보기 좋게 폴더처럼 묶어 보여 줄 뿐). 공개 버킷의 객체는 다음 주소로 누구나 받을 수 있습니다.
 
 ```text
-https://<프로젝트>.supabase.co/storage/v1/object/public/figures/aihub/b/m1_000630_1.png
-└──────────── FIGURE_BASE_URL (Space 변수) ─────────────────┘ └──── figure_path ────┘
+https://<프로젝트>.supabase.co/storage/v1/object/public/figures
+  /aihub/b/m1_000630_1.png
+
+FIGURE_BASE_URL (Space 변수): 첫 줄 (버킷 이름 figures 까지)
+figure_path (표의 칸): 둘째 줄의 / 뒤 (aihub/b/m1_000630_1.png)
 ```
 
 ### 5-2. 코드: 경로를 이어 붙여 그림 받기
