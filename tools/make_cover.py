@@ -6,6 +6,9 @@
     python tools/make_cover.py --book 1 --out assets/cover-v2.png --critters assets/critters --qr 〈책 주소〉
         # 캐릭터 부품(tools/critters.py --parts 로 만든 투명 PNG)을 얹고, 오른쪽 아래에 책 주소 QR 을 넣는다.
         # QR 은 만든 뒤 zxing-cpp 로 다시 읽어 같은지 확인한다. 두 옵션이 없으면 표지는 예전과 같다.
+    python tools/make_cover.py --book 1 --a4 --out 〈저장소 밖〉/book1-a4.png --critters assets/critters --qr 〈책 주소〉
+        # 판매용 A4(2480x3508). 같은 그림을 확대하지 않고 모든 좌표·굵기·글자 크기에 2480/922 를 곱해 처음부터 그린다.
+        # 남는 위아래는 같은 크래프트지 바탕. 글자 자리·겹침 검사는 원래(922x1200) 단위 그대로.
 
 느낌: 크래프트지(베이지) 바탕 + 파란 볼펜 선화 + 점선 연결 + 짙은 갈색 입체 제목 + 연두 형광펜.
 그림은 모두 이 스크립트가 선으로 직접 그린다(외부 그림 없음): 학습 사다리(하·중·상), 채점 휴대폰, 포물선 그래프,
@@ -24,6 +27,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 W, H = 922, 1200
+A4 = (2480, 3508)                 # 판매용 전자책 표지 (A4, 300dpi)
+A4_SCALE = A4[0] / W              # 가로를 꽉 채우는 배율 (약 2.69)
 PAPER = (232, 192, 134)       # 크래프트지 바탕
 PAPER_LIGHT = (244, 214, 160)
 PEN = (52, 60, 178)           # 파란 볼펜
@@ -45,6 +50,62 @@ rnd = random.Random(2026)
 
 def font(path: str, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, size)
+
+
+class ScaledDraw:
+    """ImageDraw 를 감싸 좌표·선 굵기·글자 크기를 s 배로 키우고 (ox, oy) 만큼 옮겨 그린다.
+    그리는 코드는 922x1200 좌표 그대로 쓰고, 길이·상자(textlength·textbbox)도 그 단위로 돌려준다."""
+
+    def __init__(self, d: ImageDraw.ImageDraw, s: float, ox: float = 0.0, oy: float = 0.0):
+        self.d, self.s, self.ox, self.oy = d, s, ox, oy
+        self._fonts: dict = {}
+
+    def _pt(self, x, y):
+        return (self.ox + x * self.s, self.oy + y * self.s)
+
+    def _pts(self, xy):
+        xy = list(xy)
+        if xy and not isinstance(xy[0], (tuple, list)):            # [x1, y1, x2, y2] 꼴
+            xy = list(zip(xy[0::2], xy[1::2]))
+        return [self._pt(x, y) for x, y in xy]
+
+    def _w(self, width):
+        return max(1, round(width * self.s)) if width else width
+
+    def _f(self, f):
+        key = (f.path, f.size)
+        if key not in self._fonts:
+            self._fonts[key] = ImageFont.truetype(f.path, round(f.size * self.s))
+        return self._fonts[key]
+
+    def line(self, xy, fill=None, width=0, joint=None):
+        self.d.line(self._pts(xy), fill=fill, width=self._w(width), joint=joint)
+
+    def polygon(self, xy, fill=None, outline=None, width=1):
+        self.d.polygon(self._pts(xy), fill=fill, outline=outline, width=self._w(width))
+
+    def rounded_rectangle(self, xy, radius=0, fill=None, outline=None, width=1):
+        (x1, y1), (x2, y2) = self._pts(xy)
+        self.d.rounded_rectangle([x1, y1, x2, y2], radius=radius * self.s, fill=fill, outline=outline,
+                                 width=self._w(width))
+
+    def text(self, xy, text, font=None, fill=None):
+        self.d.text(self._pt(*xy), text, font=self._f(font), fill=fill)
+
+    def textlength(self, text, font=None):
+        return self.d.textlength(text, font=self._f(font)) / self.s
+
+    def textbbox(self, xy, text, font=None):
+        x1, y1, x2, y2 = self.d.textbbox(self._pt(*xy), text, font=self._f(font))
+        return ((x1 - self.ox) / self.s, (y1 - self.oy) / self.s, (x2 - self.ox) / self.s, (y2 - self.oy) / self.s)
+
+
+def _canvas(img: Image.Image, s: float):
+    """img 위에 922x1200 좌표로 그릴 붓. s 가 1 이고 크기가 원래와 같으면 그냥 ImageDraw (예전과 똑같음)."""
+    d = ImageDraw.Draw(img)
+    if s == 1 and img.size == (W, H):
+        return d
+    return ScaledDraw(d, s, (img.width - W * s) / 2, (img.height - H * s) / 2)
 
 
 # ------------------------------------------------------------------ 손그림 선
@@ -161,23 +222,31 @@ def infinity(d, cx, cy, s=20, w=5):
 
 
 # ------------------------------------------------------------------ 바탕·글자
-def paper() -> Image.Image:
-    noise = Image.effect_noise((W, H), 18).convert("L")
-    base = Image.new("RGB", (W, H), PAPER)
-    light = Image.new("RGB", (W, H), PAPER_LIGHT)
+def paper(size: tuple[int, int] = (W, H), s: float = 1.0) -> Image.Image:
+    """크래프트지 바탕. size 는 그림판 크기, s 는 배율(A4 일 때 결이 너무 잘아지지 않게)."""
+    pw, ph = size
+    if s == 1:
+        noise = Image.effect_noise((pw, ph), 18).convert("L")
+    else:                                                              # 원래 결 크기를 유지
+        noise = Image.effect_noise((round(pw / s), round(ph / s)), 18).convert("L").resize((pw, ph), Image.BICUBIC)
+    base = Image.new("RGB", (pw, ph), PAPER)
+    light = Image.new("RGB", (pw, ph), PAPER_LIGHT)
     img = Image.composite(light, base, noise.point(lambda v: 60 if v > 140 else 0))
-    img = img.filter(ImageFilter.GaussianBlur(0.8))
+    img = img.filter(ImageFilter.GaussianBlur(0.8 * s))
     d = ImageDraw.Draw(img)
-    for x0 in (W // 3, 2 * W // 3):                                    # 접힌 자국
-        d.line([(x0, 0), (x0 + 6, H)], fill=PAPER_LIGHT, width=2)
-    d.line([(0, H // 2 - 40), (W, H // 2 - 34)], fill=PAPER_LIGHT, width=2)
+    lw = max(1, round(2 * s))
+    for x0 in (pw // 3, 2 * pw // 3):                                  # 접힌 자국
+        d.line([(x0, 0), (x0 + round(6 * s), ph)], fill=PAPER_LIGHT, width=lw)
+    d.line([(0, ph // 2 - round(40 * s)), (pw, ph // 2 - round(34 * s))], fill=PAPER_LIGHT, width=lw)
     return img
 
 
 def block_text(d, xy, text, f, depth=7):
     """입체 글자: 오른쪽 아래로 그림자를 겹쳐 쌓는다."""
     x, y = xy
-    for k in range(depth, 0, -1):
+    n = max(1, round(getattr(d, "s", 1)))              # 크게 그릴 때는 더 촘촘히 겹쳐 계단이 안 보이게
+    for i in range(depth * n, 0, -1):
+        k = i / n
         d.text((x + k, y + k), text, font=f, fill=SHADOW)
     d.text((x, y), text, font=f, fill=INK)
 
@@ -197,11 +266,15 @@ def _grow(boxes: dict | None, name: str, box) -> None:
     boxes[name] = (x1, y1, x2, y2)
 
 
-def make(book: int, boxes: dict | None = None) -> Image.Image:
-    """표지 한 장. boxes 를 주면 글자 영역(label·title·sub1·sub2·school)을 적어 준다(그림은 같음)."""
+def make(book: int, boxes: dict | None = None, scale: float = 1.0,
+         size: tuple[int, int] | None = None) -> Image.Image:
+    """표지 한 장. boxes 를 주면 글자 영역(label·title·sub1·sub2·school)을 922x1200 단위로 적어 준다.
+    scale·size 를 주면(예: A4_SCALE, A4) 같은 그림을 그 배율로 처음부터 그리고, 남는 위아래는 바탕으로 채운다."""
     cfg = BOOKS[book]
-    img = paper()
-    d = ImageDraw.Draw(img)
+    rnd.seed(2026)                                     # 볼펜 떨림을 매번 같게 (배율이 달라도 같은 선)
+    size = size or (round(W * scale), round(H * scale))
+    img = paper(size, scale)
+    d = _canvas(img, scale)
 
     # 위쪽 라벨
     f_lab = font(FONT_B, 28)
@@ -289,18 +362,21 @@ QR_MIN = 140
 QR_LABEL = "책 읽기"
 
 
-def _paste_part(img: Image.Image, path: Path, left: int, bottom: int, width: int):
+def _paste_part(img: Image.Image, path: Path, left: int, bottom: int, width: int,
+                s: float = 1.0, ox: float = 0.0, oy: float = 0.0):
+    """부품을 (left, bottom, width) 자리에 붙인다. 돌려주는 사각형은 922x1200 단위."""
     with Image.open(path) as p:
         p = p.convert("RGBA")
-        h = round(p.height * width / p.width)
-        p = p.resize((width, h), Image.LANCZOS)
-        top = bottom - h
-        img.paste(p, (left, top), p)
-        return (left, top, left + width, bottom)
+        wpx = round(width * s)
+        h = round(p.height * wpx / p.width)
+        p = p.resize((wpx, h), Image.LANCZOS)
+        bottom_px = round(oy + bottom * s)
+        img.paste(p, (round(ox + left * s), bottom_px - h), p)
+        return (left, round(bottom - h / s), left + width, bottom)
 
 
-def make_qr(url: str) -> Image.Image:
-    """QR 코드를 코드로 만든다(오류 정정 M, 여백 4칸). 짙은 갈색 점, 크림 바탕. 한 변 QR_MIN px 이상."""
+def make_qr(url: str, min_px: int = QR_MIN) -> Image.Image:
+    """QR 코드를 코드로 만든다(오류 정정 M, 여백 4칸). 짙은 갈색 점, 크림 바탕. 한 변 min_px 이상."""
     try:
         import qrcode
     except ImportError:
@@ -310,7 +386,7 @@ def make_qr(url: str) -> Image.Image:
     q.make(fit=True)
     m = q.get_matrix()                                  # 여백 포함 칸 목록 (True = 검은 칸)
     n = len(m)
-    cell = max(1, -(-QR_MIN // n))                      # 올림: n 칸 x cell >= QR_MIN
+    cell = max(1, -(-min_px // n))                      # 올림: n 칸 x cell >= min_px
     im = Image.new("RGB", (n * cell, n * cell), (250, 238, 214))
     d = ImageDraw.Draw(im)
     for r, row in enumerate(m):
@@ -330,29 +406,34 @@ def read_qr(img: Image.Image) -> list[str]:
 
 
 def add_extras(img: Image.Image, boxes: dict, critters_dir: Path | None = None,
-               qr: str | None = None, places: dict | None = None) -> tuple[Image.Image, dict]:
+               qr: str | None = None, places: dict | None = None,
+               scale: float = 1.0) -> tuple[Image.Image, dict]:
     """make() 결과 위에 동물 부품과 QR 을 얹는다. 둘 다 없으면 그림을 한 점도 바꾸지 않는다.
-    돌려주는 것: (표지, 얹은 것들의 사각형 {이름: (x1, y1, x2, y2)})."""
+    scale 은 make() 에 준 배율과 같아야 한다(A4 면 A4_SCALE). 자리는 그림판 가운데 기준으로 맞춘다.
+    돌려주는 것: (표지, 얹은 것들의 사각형 {이름: (x1, y1, x2, y2)}, 922x1200 단위)."""
     placed: dict = {}
     places = PLACES if places is None else places
+    s = scale
+    ox, oy = (img.width - W * s) / 2, (img.height - H * s) / 2
     if critters_dir is not None:
         missing = [n for n in places if not (Path(critters_dir) / f"{n}.png").exists()]
         if missing:
             raise SystemExit(f"동물 부품이 없습니다: {', '.join(missing)} ({critters_dir}). "
                              f"먼저 만드세요: python tools/critters.py --parts {critters_dir}")
         for name, (left, bottom, width) in places.items():
-            placed[name] = _paste_part(img, Path(critters_dir) / f"{name}.png", left, bottom, width)
+            placed[name] = _paste_part(img, Path(critters_dir) / f"{name}.png", left, bottom, width, s, ox, oy)
     if qr:
-        code = make_qr(qr)
+        code = make_qr(qr, round(QR_MIN * s))
+        cw = code.width / s                                            # 922x1200 단위의 QR 한 변
         x, y = QR_BOX
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle([x - 8, y - 8, x + code.width + 8, y + code.height + 44], radius=12,
+        d = _canvas(img, s)
+        d.rounded_rectangle([x - 8, y - 8, x + cw + 8, y + cw + 44], radius=12,
                             fill=(250, 238, 214), outline=PEN, width=3)
-        img.paste(code, (x, y))
+        img.paste(code, (round(ox + x * s), round(oy + y * s)))
         f = font(FONT_B, 24)
         tw = d.textlength(QR_LABEL, font=f)
-        d.text((x + (code.width - tw) / 2, y + code.height + 6), QR_LABEL, font=f, fill=INK)
-        placed["qr"] = (x - 8, y - 8, x + code.width + 8, y + code.height + 44)
+        d.text((x + (cw - tw) / 2, y + cw + 6), QR_LABEL, font=f, fill=INK)
+        placed["qr"] = (x - 8, y - 8, round(x + cw + 8), round(y + cw + 44))
     for name, box in placed.items():                                   # 마지막 점검: 글자를 가리면 멈춤
         for tname, tb in boxes.items():
             if box[0] < tb[2] and tb[0] < box[2] and box[1] < tb[3] and tb[1] < box[3]:
@@ -367,10 +448,12 @@ def main(argv=None):
     ap.add_argument("--preview", type=Path)
     ap.add_argument("--critters", type=Path, help="동물 부품 폴더 (예: assets/critters). 없으면 동물 없이")
     ap.add_argument("--qr", help="QR 에 넣을 주소 (위키독스 책 주소). 없으면 QR 없이")
+    ap.add_argument("--a4", action="store_true", help="판매용 A4(2480x3508)로 처음부터 크게 그리기")
     a = ap.parse_args(argv)
+    scale, size = (A4_SCALE, A4) if a.a4 else (1.0, None)
     boxes: dict = {}
-    img = make(a.book, boxes)
-    img, placed = add_extras(img, boxes, a.critters, a.qr, PLACES_BY_BOOK[a.book])
+    img = make(a.book, boxes, scale, size)
+    img, placed = add_extras(img, boxes, a.critters, a.qr, PLACES_BY_BOOK[a.book], scale)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     img.save(a.out, optimize=True)
     print("저장:", a.out, img.size)
@@ -383,7 +466,7 @@ def main(argv=None):
         else:
             print("QR 다시 읽기: 같음")
     if a.preview:
-        img.resize((154, 200), Image.LANCZOS).save(a.preview)
+        img.resize((154, round(154 * img.height / img.width)), Image.LANCZOS).save(a.preview)
         print("썸네일:", a.preview)
 
 

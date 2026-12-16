@@ -134,5 +134,72 @@ class CoverTest(unittest.TestCase):
             self.assertTrue(out.exists())
 
 
+class A4CoverTest(unittest.TestCase):
+    """판매용 A4 표지(2480x3508): 같은 그림을 확대하지 않고 처음부터 크게 그린다."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.parts = Path(cls.tmp.name) / "critters"
+        critters.save_parts(cls.parts)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_a4_size(self):
+        img = M.make(1, {}, scale=M.A4_SCALE, size=M.A4)
+        self.assertEqual(M.A4, (2480, 3508))
+        self.assertEqual(img.size, M.A4)
+
+    def test_a4_layout_matches_default(self):
+        """글자 자리(원래 922x1200 단위)가 기본 표지와 같다: 배치는 그대로, 크기만 커짐."""
+        for book in (1, 2):
+            small, big = {}, {}
+            M.make(book, small)
+            M.make(book, big, scale=M.A4_SCALE, size=M.A4)
+            self.assertEqual(set(big), set(small))
+            for name in small:
+                for a, b in zip(small[name], big[name]):
+                    self.assertLessEqual(abs(a - b), 3, f"{book}권 {name}: {small[name]} vs {big[name]}")
+
+    def test_a4_is_drawn_big_not_blank(self):
+        """제목 자리에 짙은 갈색 글자가 실제로 크게 그려져 있다(빈 바탕이 아님)."""
+        boxes = {}
+        img = M.make(1, boxes, scale=M.A4_SCALE, size=M.A4)
+        s, oy = M.A4_SCALE, (M.A4[1] - M.H * M.A4_SCALE) / 2
+        x1, y1, x2, y2 = boxes["title"]
+        crop = img.crop((round(x1 * s), round(oy + y1 * s), round(x2 * s), round(oy + y2 * s)))
+        px = crop.load()
+        ink = sum(1 for i in range(crop.width) for j in range(crop.height)
+                  if sum(abs(c - k) for c, k in zip(px[i, j], M.INK)) < 40)
+        self.assertGreater(ink, 20000)
+
+    @unittest.skipUnless(HAS_QR and HAS_READER, "qrcode 또는 zxing-cpp 없음")
+    def test_a4_critters_and_qr(self):
+        for book in (1, 2):
+            boxes = {}
+            img = M.make(book, boxes, scale=M.A4_SCALE, size=M.A4)
+            out, placed = M.add_extras(img, boxes, self.parts, URL, M.PLACES_BY_BOOK[book], scale=M.A4_SCALE)
+            self.assertEqual(set(placed), set(critters.ANIMALS) | {"qr"})
+            self.assertEqual(M.read_qr(out), [URL])
+            self.assertEqual(M.read_qr(out.resize((620, 877))), [URL])        # 작게 보여도 읽힘
+            for name, box in placed.items():
+                for tname, tbox in boxes.items():
+                    self.assertFalse(intersects(box, tbox), f"{book}권 A4 {name} 가 {tname} 글자를 가림")
+
+    @unittest.skipUnless(HAS_QR, "qrcode 없음")
+    def test_main_a4(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, prev = Path(d) / "cover-a4.png", Path(d) / "small.png"
+            M.main(["--book", "2", "--a4", "--out", str(out), "--preview", str(prev),
+                    "--critters", str(self.parts), "--qr", URL])
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (2480, 3508))
+            with Image.open(prev) as im:
+                self.assertEqual(im.size[0], 154)
+                self.assertAlmostEqual(im.size[1] / im.size[0], 3508 / 2480, places=1)
+
+
 if __name__ == "__main__":
     unittest.main()
