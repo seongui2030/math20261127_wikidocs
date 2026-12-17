@@ -104,7 +104,7 @@ text = json.dumps(data, ensure_ascii=False)  # 파이썬 값 -> JSON 텍스트  
 **JSONL**(JSON Lines)은 **한 줄에 JSON 값 하나**씩 적고 줄바꿈으로 구분한 파일 형식입니다. 확장자는 `.jsonl` 입니다. 이 앱의 문항 파일이 이 형식입니다. 실제 파일 `aihub_B_sel.jsonl` 의 한 줄(줄여 옮김)입니다.
 
 ```json
-{"source": "aihub", "source_ref": "S3_중등_1_000630", "grade_code": "m1", "unit_id": "M23", "difficulty": "mid", "qtype": "multiple_choice", "stem_md": "오른쪽 그림은 여러 가지 크기의 정삼각형을 작도한 것이다. …", "choices": ["① 세 변의 길이가 주어지면 삼각형은 하나로 정해진다.", "…"], "answer": "4", "figure_path": "aihub/b/m1_000630_1.png", "verified": false, "status": "draft", "source_meta": {"dataset": "aihub-71859", "standard_2022": "[9수03-03] 삼각형을 작도하고, …", "…": "…"}}
+{"source": "aihub", "source_ref": "S3_중등_1_000630", "grade_code": "m1", "unit_id": "M23", "difficulty": "mid", "qtype": "multiple_choice", "stem_md": "오른쪽 그림은 여러 가지 크기의 정삼각형을 작도한 것이다. …", "choices": ["\u2460 세 변의 길이가 주어지면 삼각형은 하나로 정해진다.", "…"], "answer": "4", "figure_path": "aihub/b/m1_000630_1.png", "verified": false, "status": "draft", "source_meta": {"dataset": "aihub-71859", "standard_2022": "[9수03-03] 삼각형을 작도하고, …", "…": "…"}}
 ```
 
 > **주의**: JSONL 파일 **전체**는 JSON 이 아닙니다. 줄마다 따로 JSON 이므로, 파일 전체를 `json.loads` 로 읽으면 두 번째 줄에서 `Extra data` 오류가 납니다. 반대로 한 줄 한 줄은 완전한 JSON 입니다.
@@ -282,7 +282,7 @@ create index if not exists idx_questions_pick
 
 ```sql
   source_meta       jsonb not null default '{}'::jsonb,-- 원본 메타(ai_hub_meta 등)
-  choices           jsonb not null default '[]'::jsonb,-- ["①...", "②..."]  객관식만
+  choices           jsonb not null default '[]'::jsonb,-- ["\u2460...", "\u2461..."]  객관식만
   accepted_answers  text[] not null default '{}',      -- 동치 표기 허용 목록
 ```
 

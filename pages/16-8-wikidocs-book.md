@@ -80,6 +80,8 @@ ebook-maker 가 실제로 낸 오류·경고를 그대로 코드로 옮긴 도�
         if in_code:
             if EMOJI.search(line):
                 report("W1", p.name, i, line)
+            if NO_CODE_GLYPH.search(line):
+                report("W4", p.name, i, line)
             continue
         if re.match(r"#\s", line):
             report("E1", p.name, i, line)
@@ -88,15 +90,18 @@ ebook-maker 가 실제로 낸 오류·경고를 그대로 코드로 옮긴 도�
         ticks = [m.start() for m in re.finditer("`", line)]
         if len(ticks) >= 2 and EMOJI.search(line[ticks[0]:ticks[-1]]):
             report("W1", p.name, i, line)
+        if any(NO_CODE_GLYPH.search(m.group(2)) for m in INLINE.finditer(line)):
+            report("W4", p.name, i, line)
         plain = MATH.sub("", INLINE.sub("", line))
         if re.search(r"\\[A-Za-z0-9]", plain):
             report("E3", p.name, i, line)
 ```
 
-1. 코드 상자를 여닫는 줄을 만날 때마다 `in_code` 를 뒤집습니다. 코드 안에서는 이모지만 봅니다. 코드 안의 `#` 은 파이썬 주석이라 제목이 아닙니다.
+1. 코드 상자를 여닫는 줄을 만날 때마다 `in_code` 를 뒤집습니다. 코드 안에서는 이모지(W1)와 코드 글꼴에 없는 글자(W4)만 봅니다. 코드 안의 `#` 은 파이썬 주석이라 제목이 아닙니다.
 2. 코드 밖에서는 `# ` 로 시작하는 줄(E1)과 가로 구분선(W2)을 찾습니다.
 3. 한 줄의 첫 백틱과 마지막 백틱 사이에 이모지가 있으면 W1 입니다. 인라인 코드가 여러 개여도 한 번에 잡힙니다.
-4. 역슬래시 검사(E3)는 인라인 코드와 수식을 **먼저 지운 뒤** 합니다. 그래야 `$\frac{1}{2}$` 이나 인라인 코드 속 Windows 경로는 통과하고, 본문에 그냥 쓴 역슬래시 명령만 걸립니다.
+4. W4 는 12-16 전자책 v2 를 받은 뒤 더했습니다. PDF 의 코드 글꼴에는 원문자(①~⑩)와 ℃·∛·∠·★ 같은 기호가 없어 코드 상자와 인라인 코드에서 빈 네모로 나왔고, 위키독스는 코드 글꼴에 대체 글꼴을 지정할 수 없다고 답했습니다. 본문 글꼴에는 이 글자들이 있으므로 코드 영역만 봅니다. 걸리면 따옴표 안의 실제 문자열은 같은 값의 이스케이프로, 주석·출력의 번호는 (1) 로 바꿉니다(01장 앞의 안내). 테스트는 `tests/test_check_ebook.py` 에 있습니다.
+5. 역슬래시 검사(E3)는 인라인 코드와 수식을 **먼저 지운 뒤** 합니다. 그래야 `$\frac{1}{2}$` 이나 인라인 코드 속 Windows 경로는 통과하고, 본문에 그냥 쓴 역슬래시 명령만 걸립니다.
 
 같은 파일 아래쪽은 그림 링크가 실제 파일을 가리키는지(E4), TOC 와 쪽 파일이 짝이 맞는지(E5)를 봅니다. 문제가 없으면 끝 줄이 `문제 없음` 입니다.
 

@@ -69,8 +69,8 @@ class Rules:
 ```python
 def grade(q: dict, response: Any) -> bool:
     """정답이면 True. 객관식은 번호 집합 비교(복수 정답 포함).
-    단답형: ① 학생 입력을 LaTeX 로 바꾸고(to_latex) ② 표준형 글자 비교 ③ 분수·소수 수치 비교
-            ④ 근호·π·문자식은 sympy 로 값(식)이 같은지 정확히 비교 (예: 2\\sqrt{3} = \\sqrt{12}). LLM 은 쓰지 않음."""
+    단답형: (1) 학생 입력을 LaTeX 로 바꾸고(to_latex) (2) 표준형 글자 비교 (3) 분수·소수 수치 비교
+            (4) 근호·π·문자식은 sympy 로 값(식)이 같은지 정확히 비교 (예: 2\\sqrt{3} = \\sqrt{12}). LLM 은 쓰지 않음."""
     if q.get("qtype") == "multiple_choice":
         want = {int(x) for x in str(q.get("answer", "")).split(",") if x.strip().isdigit()}
         got = parse_choice_set(response)

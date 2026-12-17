@@ -55,7 +55,7 @@ def page_chars(pdf: Path):
 2024년 3월 고1 1번을 이 단계에서 뽑으면 이렇습니다.
 
 ```
-raw_text : "□□□□ □□□□ 의 값은? [2점] ① □□□□ ② □□□□ ③ □□□□ ④ □□□□ ⑤ □□□□"
+raw_text : "□□□□ □□□□ 의 값은? [2점] \u2460 □□□□ \u2461 □□□□ \u2462 □□□□ \u2463 □□□□ \u2464 □□□□"
 pua_codes: ["E035", "E036", "E037", "E038", "E039", "E03D", "E048", "E05C", "E06D"]
 ```
 
@@ -292,7 +292,7 @@ def validate(items, exam: str = ""):
         probs.append(f"문항 번호 이상(발견 {len(nums)}개, 빠진 번호 {missing})")
     for q in items:
         if is_mc(exam, q["number"]):
-            n = len(re.findall(r"[①②③④⑤]", q["raw_text"]))
+            n = len(re.findall(r"[\u2460\u2461\u2462\u2463\u2464]", q["raw_text"]))
             if n != 5:
                 probs.append(f"{q['number']}번 객관식 보기 기호 {n}개")
     return probs
@@ -332,7 +332,7 @@ python scripts\10_ebsi_chunk.py --dir data\ebsi\h1 --out data\ebsi\chunks
 - 결과 파일은 회차마다 `data/ebsi/chunks/<회차>.jsonl` 한 개, 한 줄이 한 문항입니다.
 
 ```json
-{"exam": "2024_03_hs1", "number": 1, "raw_text": "□□□□ □□□□ 의 값은? [2점] ① □□□□ ② …", "pages": [1], "pua_codes": ["E035", "E036", …]}
+{"exam": "2024_03_hs1", "number": 1, "raw_text": "□□□□ □□□□ 의 값은? [2점] \u2460 □□□□ \u2461 …", "pages": [1], "pua_codes": ["E035", "E036", …]}
 ```
 
 - **수식 코드 종류**가 고1 81개, 고2 84개, 고3 90개입니다. 학년이 올라갈수록 쓰는 기호가 늘어 코드 종류도 늘어납니다. 이 목록이 14-3 에서 만들 **변환표의 할 일 목록**이 됩니다.

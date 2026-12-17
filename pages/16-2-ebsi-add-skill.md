@@ -124,7 +124,7 @@ def split_rows(old_rows, new_rows, new_exams, expect=N_ITEMS):
     problems = []
     old = {r["source_ref"]: r for r in old_rows}       # 문항 이름 → 행
     new = {r["source_ref"]: r for r in new_rows}
-    for ref, r in old.items():                          # ① 기존 행은 그대로여야 함
+    for ref, r in old.items():                          # (1) 기존 행은 그대로여야 함
         if ref not in new:
             problems.append(f"{ref}: 기존 행이 새 파일에서 사라짐")
             continue
@@ -150,7 +150,7 @@ IGNORE = ("embedding",)   # 임베딩은 계산 오차가 있을 수 있어 비�
 ```python
     stale = [r["source_ref"] for r in add
              if (r.get("source_meta") or {}).get("visual_check") not in ("verified", "fixed")]
-    if stale:                       # ④ 17 은 stale 이어도 만들므로 여기서 막음
+    if stale:                       # (4) 17 은 stale 이어도 만들므로 여기서 막음
         problems.append(f"원본 대조 안 끝난 행: {stale}")
 ```
 

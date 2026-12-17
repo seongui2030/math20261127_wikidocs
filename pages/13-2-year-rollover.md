@@ -57,7 +57,7 @@
             return go("purge_fail")
         year, name = int(s["school_year"]), (s.get("school_name") or "")
         if not (store.audited("export", year) and store.audited("archive", year)):
-            return go("purge_order")                    # ①·② 를 안 했으면 거절
+            return go("purge_order")                    # (1)·(2) 를 안 했으면 거절
         confirm = (f.get("confirm") or "").strip()
         if not name or confirm != name:
             return go("purge_confirm")                  # 학교 이름이 다르면 거절

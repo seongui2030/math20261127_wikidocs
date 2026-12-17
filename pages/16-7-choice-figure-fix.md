@@ -36,7 +36,7 @@
 고치기 전에 범위부터 셌습니다. q05 의 보기 글자를 보면 이렇습니다.
 
 ```text
-['① ', '② ', '③ ', '④ ', '⑤ ']          (적재 파일)
+['\u2460 ', '\u2461 ', '\u2462 ', '\u2463 ', '\u2464 ']          (적재 파일)
 ['', '', '', '', '']                    (중간 파일 data/ebsi/latex)
 ```
 
@@ -44,7 +44,7 @@
 
 ```python
 ch = r.get('choices') or []
-if ch and all(re.sub(r'^[①②③④⑤]\s*', '', c).strip() == '' for c in ch):
+if ch and all(re.sub(r'^[\u2460\u2461\u2462\u2463\u2464]\s*', '', c).strip() == '' for c in ch):
     hit.append(r['source_ref'])
 ```
 
@@ -112,7 +112,7 @@ A 를 추천했습니다. 데이터를 건드리지 않고, 16-2 의 `/ebsi-add`
 ### 5-1. 판단 함수 테스트
 
 ```python
-BLANK = ["① ", "② ", "③ ", "④ ", "⑤ "]
+BLANK = ["\u2460 ", "\u2461 ", "\u2462 ", "\u2463 ", "\u2464 "]
 ITEM = "ebsi/h1/2023_03_hs1/q05.png"
 FIGS = ["ebsi/h1/2023_03_hs1/q05_fig1.png", "ebsi/h1/2023_03_hs1/q05_fig2.png"]
 
@@ -120,7 +120,7 @@ FIGS = ["ebsi/h1/2023_03_hs1/q05_fig1.png", "ebsi/h1/2023_03_hs1/q05_fig2.png"]
         self.assertEqual(images.question_picture_paths(view(), BLANK), ([ITEM], "원본 문항"))
 
     def test_text_choices_keep_figures(self):                    # 지금 동작
-        self.assertEqual(images.question_picture_paths(view(), ["① 3", "② 4"]), (FIGS, "그림"))
+        self.assertEqual(images.question_picture_paths(view(), ["\u2460 3", "\u2461 4"]), (FIGS, "그림"))
 
     def test_short_answer_keeps_figures(self):
         self.assertEqual(images.question_picture_paths(view(), []), (FIGS, "그림"))
@@ -174,7 +174,7 @@ AssertionError: Lists differ: [['ebsi/h1/2023_03_hs1/q05_fig1.png', 'ebsi/h1/202
 ### 6-1. 판단 함수 (`app/images.py`)
 
 ```python
-CIRCLED_ONLY = re.compile(r"^\s*[①②③④⑤⑥⑦⑧⑨⑩]?\s*$")
+CIRCLED_ONLY = re.compile(r"^\s*[\u2460\u2461\u2462\u2463\u2464\u2465\u2466\u2467\u2468\u2469]?\s*$")
 
 
 def choices_are_pictures(choices) -> bool:
@@ -194,7 +194,7 @@ def question_picture_paths(view: dict, choices) -> tuple[list, str]:
     return [], ""
 ```
 
-- 정규식 `^\s*[①…⑩]?\s*$` 는 "빈칸, 번호 하나, 빈칸"만 있는 글자와 맞습니다. `'① '`, `'①'`, `''` 가 모두 맞고, `'① 3'` 은 맞지 않습니다.
+- 정규식 `^\s*[\u2460…\u2469]?\s*$` 는 "빈칸, 번호 하나, 빈칸"만 있는 글자와 맞습니다. `'\u2460 '`, `'\u2460'`, `''` 가 모두 맞고, `'\u2460 3'` 은 맞지 않습니다.
 - `bool(choices) and …` 가 5-1 절의 `all([])` 함정을 막습니다.
 - 첫 `if` 한 줄이 새 규칙이고, 나머지 두 `if` 는 고치기 전 동작을 그대로 옮긴 것입니다.
 
@@ -223,14 +223,14 @@ OK
         pic = [int(r["number"]) for r in rows["latex"]
                if r.get("choices") and all(not str(c or "").strip() for c in r["choices"])]
         if pic:          # 앱은 이런 문항에 원본 문항 이미지를 보여 줌 (app/images.py)
-            info.append(f"보기가 그림인 문항(보기 글자 없음): {pic} -> 원본 문항 이미지 qNN.png 에 번호 ①~⑤ 와 보기 그림이 모두 들어 있는지 확인")
+            info.append(f"보기가 그림인 문항(보기 글자 없음): {pic} -> 원본 문항 이미지 qNN.png 에 번호 (1)~(5) 와 보기 그림이 모두 들어 있는지 확인")
 ```
 
 알림은 막는 문제(`block`)가 아니라 참고(`info`)입니다. 원본 대조(16-2 5단계) 때 함께 보라는 뜻입니다.
 
 ```text
 [2023_03_hs1 참고]
-  - 보기가 그림인 문항(보기 글자 없음): [5] -> 원본 문항 이미지 qNN.png 에 번호 ①~⑤ 와 보기 그림이 모두 들어 있는지 확인
+  - 보기가 그림인 문항(보기 글자 없음): [5] -> 원본 문항 이미지 qNN.png 에 번호 (1)~(5) 와 보기 그림이 모두 들어 있는지 확인
 ```
 
 98회차 전체에서 이 알림은 `2020_03_hs1`(14번)과 `2023_03_hs1`(5번) 두 곳에만 나왔습니다. 2절에서 센 결과와 같습니다.

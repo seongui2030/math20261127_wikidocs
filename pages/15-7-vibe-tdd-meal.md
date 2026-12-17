@@ -312,7 +312,7 @@ FAILED (errors=4)
 ```python
 _PAREN_NUMS = re.compile(r"\s*\(([\d.\s]*)\)\s*$")                 # 떡국 (1.5.6) · 샐러드 ()
 _BARE_NUMS = re.compile(r"(?<=[가-힣)a-zA-Z*#])((?:\d{1,2}\.)+\d{0,2})$")  # 옛 형식: 돈까스*5.6.10.
-_MARK = re.compile(r"(?:(?<=[가-힣)])[a-z]|[*#★☆]+)$")           # 학교가 붙인 표시: 쌀밥m · 무침s · 국*
+_MARK = re.compile(r"(?:(?<=[가-힣)])[a-z]|[*#\u2605\u2606]+)$")           # 학교가 붙인 표시: 쌀밥m · 무침s · 국*
 
 def parse_dish(raw: str) -> dict:
     """'떡국m (1.5.6.13.16)' -> {'name': '떡국', 'allergens': [1, 5, 6, 13, 16]}"""

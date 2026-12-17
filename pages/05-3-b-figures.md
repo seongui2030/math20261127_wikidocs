@@ -76,7 +76,7 @@ SKIP_FLAGS = {"choices_are_figures": "보기가 그림", "mc_without_choices": "
             ch = r.get("choices") or []
             ans = [x for x in str(r.get("answer")).split(",") if x.strip()]
             if len(ch) != 5 or [c.strip()[:1] for c in ch] != list(fix21.C[:5]):
-                why = "객관식 보기가 ①~⑤ 다섯 개가 아님"
+                why = "객관식 보기가 (1)~(5) 다섯 개가 아님"
             elif not ans or any(not x.strip().isdigit() or not 1 <= int(x) <= 5 for x in ans):
                 why = "객관식 정답 번호가 1~5 가 아님"
         if not why and not (r.get("solution_md") or "").strip():
@@ -194,8 +194,8 @@ def fig_name(r: dict, k: int) -> str:
 
 ```python
 DB 반영 (사용자가 직접)
-    ① Storage figures 버킷의 aihub/b/ 에 data/aihub_normalized/figures/*.png 업로드
-    ② python scripts\06_load_supabase.py --file data\aihub_normalized\aihub_B_sel.jsonl --dry-run  (새 문항만 추가, 해설 포함. 확인 뒤 --dry-run 빼고)
+    (1) Storage figures 버킷의 aihub/b/ 에 data/aihub_normalized/figures/*.png 업로드
+    (2) python scripts\06_load_supabase.py --file data\aihub_normalized\aihub_B_sel.jsonl --dry-run  (새 문항만 추가, 해설 포함. 확인 뒤 --dry-run 빼고)
     주의: 이후 07_retire_missing.py 는 A·B 두 파일을 쉼표로 함께 줄 것 (B 만 빠지면 B 문항이 모두 퇴역됨)
 ```
 

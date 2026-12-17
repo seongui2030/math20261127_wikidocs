@@ -294,7 +294,7 @@ def intent_of(expl: str):
                  "answer_check": "ok", "has_box": false, "show_item_image": true, "solution_figure_paths": []},
  "rights_status": "unreviewed", "grade_code": "h1", "unit_id": "M31", "difficulty": "high", "score": 4,
  "qtype": "multiple_choice", "stem_md": "다음은 과수원 $A$의 사과 $6$개와 …",
- "choices": ["① $\\frac{37}{3}$", "② $\\frac{40}{3}$", "③ $\\frac{43}{3}$", "④ $\\frac{46}{3}$", "⑤ $\\frac{49}{3}$"],
+ "choices": ["\u2460 $\\frac{37}{3}$", "\u2461 $\\frac{40}{3}$", "\u2462 $\\frac{43}{3}$", "\u2463 $\\frac{46}{3}$", "\u2464 $\\frac{49}{3}$"],
  "figure_path": "ebsi/h1/2024_03_hs1/q14_fig1.png", "answer": "3",
  "solution_md": "14. [출제의도] 대푯값과 산포도를 이해하여 평균과 분산을 구한다. …",
  "intent": "대푯값과 산포도를 이해하여 평균과 분산을 구한다.", "verified": true, "status": "draft",

@@ -4,6 +4,8 @@ ebook-maker 에서 실제로 나온 오류·경고를 미리 찾는다. 모두 0
   E4 없는 그림 파일            E5 TOC 링크와 쪽 파일 불일치
   W1 코드 영역의 이모지(코드 상자, 인라인 코드, 한 줄의 첫~마지막 백틱 사이)
   W2 가로 구분선(---, ***, ___)  W3 그림 파일 이름에 영문·숫자·하이픈·밑줄·점 밖의 글자
+  W4 코드 글꼴에 없는 글자(원문자 ①~⑩, ℃, ∛, ∠, ★, ☆, ⏭): 코드 상자·인라인 코드에서 빈 네모로 나옴
+     -> 따옴표 안은 이스케이프(\u2460), 주석·출력은 (1) 로. 본문 글꼴에는 있으므로 본문은 괜찮음
 """
 import re
 import sys
@@ -20,6 +22,7 @@ EMOJI = re.compile("[\U0001F000-\U0001FAFF" + BMP_EMOJI + "]|[^\\s\\w]️")
 INLINE = re.compile(r"(`+)(.+?)\1")                       # `코드`, `` 코드 ` 안 백틱 ``
 MATH = re.compile(r"\$\$.+?\$\$|\$[^$\n]+\$")
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
+NO_CODE_GLYPH = re.compile("[\u2460-\u2469\u2103\u221b\u2220\u2605\u2606\u23ed]")   # 위키독스 PDF 코드 글꼴에 없음(12-16 v2)
 problems = []
 
 
@@ -44,6 +47,8 @@ for p in pages:
         if in_code:
             if EMOJI.search(line):
                 report("W1", p.name, i, line)
+            if NO_CODE_GLYPH.search(line):
+                report("W4", p.name, i, line)
             continue
         if re.match(r"#\s", line):
             report("E1", p.name, i, line)
@@ -52,6 +57,8 @@ for p in pages:
         ticks = [m.start() for m in re.finditer("`", line)]
         if len(ticks) >= 2 and EMOJI.search(line[ticks[0]:ticks[-1]]):
             report("W1", p.name, i, line)
+        if any(NO_CODE_GLYPH.search(m.group(2)) for m in INLINE.finditer(line)):
+            report("W4", p.name, i, line)
         plain = MATH.sub("", INLINE.sub("", line))
         if re.search(r"\\[A-Za-z0-9]", plain):
             report("E3", p.name, i, line)

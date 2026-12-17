@@ -36,7 +36,7 @@ AI 튜터라고 하면 대화형 AI 가 답을 보고 "맞았어요" 라고 말�
 ```python
 LEVELS = ("low", "mid", "high")
 LEVEL_KO = {"low": "하", "mid": "중", "high": "상"}
-CIRCLED = "①②③④⑤"
+CIRCLED = "\u2460\u2461\u2462\u2463\u2464"
 
 
 @dataclass(frozen=True)

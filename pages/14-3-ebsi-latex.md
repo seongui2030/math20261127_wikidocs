@@ -102,10 +102,10 @@ PS> python scripts\11_ebsi_eqmap.py --chunks data\ebsi\chunks
 ```
 PS> python scripts\11_ebsi_eqmap.py --chunks data\ebsi\chunks --show 2024_03_hs1 1 2
 [2024_03_hs1 1번]
-⟦\sqrt⟧⟦BAR⟧20 +⟦\sqrt⟧⟦BAR⟧5 의 값은? [2점] ① 2⟦\sqrt⟧⟦BAR⟧5 ② 3⟦\sqrt⟧⟦BAR⟧5 ...
+⟦\sqrt⟧⟦BAR⟧20 +⟦\sqrt⟧⟦BAR⟧5 의 값은? [2점] (1) 2⟦\sqrt⟧⟦BAR⟧5 (2) 3⟦\sqrt⟧⟦BAR⟧5 ...
 
 [2024_03_hs1 2번]
-일차방정식 ⟦BAR⟧2x +7 = 2x- 8 의 해는? [2점] ① 2 ② 4 ③ 6 ④ 8 ⑤ 10
+일차방정식 ⟦BAR⟧2x +7 = 2x- 8 의 해는? [2점] (1) 2 (2) 4 (3) 6 (4) 8 (5) 10
 ```
 
 글자는 다 읽혔지만 구조는 엉망입니다. 1번의 `⟦\sqrt⟧⟦BAR⟧20` 은 "근호 기호, 그 위 가로선, 20" 이고, 2번의 `⟦BAR⟧2x` 는 사실 분수 x/2 입니다. 분자 x 는 가로선 **위**에, 분모 2 는 **아래**에 있는데, 글자를 왼쪽부터 늘어놓으니 순서가 뒤섞였습니다. 이것을 바로잡는 것이 2단계입니다.

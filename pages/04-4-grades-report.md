@@ -13,8 +13,8 @@
 ```python
 # ---- 3.2판 조사에서 검증한 손상 탐지 규칙 (그대로 이어받음) ----
 GLUED_DIGIT = re.compile(r"(?<=[A-Za-z0-9)\]}])\$\d")
-CIRCLED_AFTER_LETTER = re.compile(r"(?<![\\A-Za-z])[A-Za-z][①②③④⑤⑥⑦⑧⑨⑩]")
-CIRCLED_AFTER_SYMBOL = re.compile(r"[0-9)\]}=^][①②③④⑤⑥⑦⑧⑨⑩](?!\s*\\end)")
+CIRCLED_AFTER_LETTER = re.compile(r"(?<![\\A-Za-z])[A-Za-z][\u2460\u2461\u2462\u2463\u2464\u2465\u2466\u2467\u2468\u2469]")
+CIRCLED_AFTER_SYMBOL = re.compile(r"[0-9)\]}=^][\u2460\u2461\u2462\u2463\u2464\u2465\u2466\u2467\u2468\u2469](?!\s*\\end)")
 DAMAGE_CHECKS = (("glued_digit", GLUED_DIGIT), ("circled_after_letter", CIRCLED_AFTER_LETTER),
 ...
 def damage_of(text: str) -> list[str]:
@@ -26,11 +26,11 @@ def damage_of(text: str) -> list[str]:
 | 규칙 | 찾는 모양 | 뜻 |
 |---|---|---|
 | `glued_digit` | `…3$0` | 수식이 끝나는 `$` 바로 뒤에 숫자가 붙음. 숫자 일부가 수식 밖으로 밀려난 흔적 |
-| `circled_after_letter` | `f②` | 영문자 바로 뒤에 원문자. 수식 기호가 원문자로 잘못 인식된 흔적 |
-| `circled_after_symbol` | `=③`, `)②` | 숫자·괄호·등호 뒤에 원문자 |
+| `circled_after_letter` | f② | 영문자 바로 뒤에 원문자. 수식 기호가 원문자로 잘못 인식된 흔적 |
+| `circled_after_symbol` | =③, )② | 숫자·괄호·등호 뒤에 원문자 |
 
-- **주석의 "3.2판 조사에서 검증한"** 이 중요합니다. 이 세 규칙은 03-4 의 조사 도구에서 표본을 직접 읽으며 오탐을 줄인 결과를 그대로 가져왔습니다. 예를 들어 `circled_after_symbol` 에서 `+`, `-` 를 뺀 것은 `①-②` 같은 연립방정식 표기를 깨짐으로 잡지 않기 위해서입니다.
-- **`(?<=…)`, `(?<!…)`, `(?!…)`** 는 앞뒤 조건만 보고 글자는 먹지 않는 정규식 문법입니다. `(?<![\\A-Za-z])` 는 "앞에 역슬래시나 영문자가 없을 때"라는 뜻으로, `\alpha②` 같은 LaTeX 명령 안을 잘못 잡지 않게 합니다.
+- **주석의 "3.2판 조사에서 검증한"** 이 중요합니다. 이 세 규칙은 03-4 의 조사 도구에서 표본을 직접 읽으며 오탐을 줄인 결과를 그대로 가져왔습니다. 예를 들어 `circled_after_symbol` 에서 `+`, `-` 를 뺀 것은 ①-② 같은 연립방정식 표기를 깨짐으로 잡지 않기 위해서입니다.
+- **`(?<=…)`, `(?<!…)`, `(?!…)`** 는 앞뒤 조건만 보고 글자는 먹지 않는 정규식 문법입니다. `(?<![\\A-Za-z])` 는 "앞에 역슬래시나 영문자가 없을 때"라는 뜻으로, `\alpha`② 같은 LaTeX 명령 안을 잘못 잡지 않게 합니다.
 - **조사 도구와 같은 규칙을 씁니다.** 조사에서 센 숫자와 정규화 결과의 숫자를 비교할 수 있어야, 정규화가 조사의 결론대로 동작하는지 확인할 수 있습니다.
 
 ## 2. 문항 쪽과 해설 쪽을 따로
@@ -40,7 +40,7 @@ def damage_of(text: str) -> list[str]:
     dmg_main: set[str] = set()
     for i in stem_vis:
         dmg_main.update(damage_of(i.text))
-    for it in choice_items:     # 선택지는 동그라미 숫자를 떼고 조각별로 검사 (정상적인 '1③' 오탐 방지)
+    for it in choice_items:     # 선택지는 동그라미 숫자를 떼고 조각별로 검사 (정상적인 '1\u2462' 오탐 방지)
         if it.kind == "figure":
             continue
         for txt in split_marked(it.text).values():
@@ -57,7 +57,7 @@ def damage_of(text: str) -> list[str]:
 
 - **문항·보기·정답이 깨지면 C** 입니다. 학생이 문제를 제대로 읽을 수 없거나, 맞게 풀어도 오답이 될 수 있기 때문입니다.
 - **해설만 깨졌으면 C 가 아닙니다.** 03-4 조사에서 깨짐 의심 323개 중 261개가 "해설에서만" 깨졌습니다. 문항과 정답이 멀쩡하면 해설만 새로 쓰면 쓸 수 있습니다. 그래서 해설 깨짐은 따로(`dmg_sol`) 셉니다.
-- **보기는 원문자를 떼고 검사합니다.** 상자에 `① 1③ …` 처럼 들어 있으면 `1③` 이 `circled_after_symbol` 에 걸립니다. 하지만 이것은 보기 ① 의 값 `1` 다음에 보기 ③ 이 오는 정상 표기입니다. `split_marked` 로 보기마다 나눈 뒤 검사해 이런 오탐을 막았습니다.
+- **보기는 원문자를 떼고 검사합니다.** 상자에 ① 1③ … 처럼 들어 있으면 1③ 이 `circled_after_symbol` 에 걸립니다. 하지만 이것은 보기 ① 의 값 `1` 다음에 보기 ③ 이 오는 정상 표기입니다. `split_marked` 로 보기마다 나눈 뒤 검사해 이런 오탐을 막았습니다.
 
 ## 3. 해설: 비우고, 원본은 보관
 

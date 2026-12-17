@@ -216,7 +216,7 @@ def on_skip(c):
     if T(c).skip(c["st"]) is None:
         return {msg: "이미 답을 낸 문제는 건너뛸 수 없어요. '다음 문제'를 눌러 줘."}
     out = render_question(c)
-    out[msg] = "⏭ 신고한 문제는 건너뛰었어요. 다음 문제로 가자!"
+    out[msg] = "\u23ed 신고한 문제는 건너뛰었어요. 다음 문제로 가자!"
     return out
 ```
 

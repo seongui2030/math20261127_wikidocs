@@ -1,4 +1,4 @@
-학생의 답은 여러 모양으로 들어옵니다. 객관식은 `3`, `③`, `1,5` 로, 주관식은 `1/2`, `0.5`, `x=1/2`, `２/４`(전각) 등으로 들어옵니다. `grade` 는 이 답들을 **같은 모양으로 맞춘 뒤** 정답표와 비교합니다.
+학생의 답은 여러 모양으로 들어옵니다. 객관식은 `3`, ③, `1,5` 로, 주관식은 `1/2`, `0.5`, `x=1/2`, `２/４`(전각) 등으로 들어옵니다. `grade` 는 이 답들을 **같은 모양으로 맞춘 뒤** 정답표와 비교합니다.
 
 ## 이 장에서 배울 것
 
@@ -12,8 +12,8 @@
 ```python
 def grade(q: dict, response: Any) -> bool:
     """정답이면 True. 객관식은 번호 집합 비교(복수 정답 포함).
-    단답형: ① 학생 입력을 LaTeX 로 바꾸고(to_latex) ② 표준형 글자 비교 ③ 분수·소수 수치 비교
-            ④ 근호·π·문자식은 sympy 로 값(식)이 같은지 정확히 비교 (예: 2\\sqrt{3} = \\sqrt{12}). LLM 은 쓰지 않음."""
+    단답형: (1) 학생 입력을 LaTeX 로 바꾸고(to_latex) (2) 표준형 글자 비교 (3) 분수·소수 수치 비교
+            (4) 근호·π·문자식은 sympy 로 값(식)이 같은지 정확히 비교 (예: 2\\sqrt{3} = \\sqrt{12}). LLM 은 쓰지 않음."""
     if q.get("qtype") == "multiple_choice":
         want = {int(x) for x in str(q.get("answer", "")).split(",") if x.strip().isdigit()}
         got = parse_choice_set(response)
@@ -54,13 +54,13 @@ def grade(q: dict, response: Any) -> bool:
 ```python
 def parse_choice_set(resp: Any) -> set[int] | None:
     """학생의 객관식 응답 -> 번호 집합. 형식이 이상하면 None.
-    받는 형식: 3 / "3" / "①" / "1,5" / "1 5" / [1, 5] / {"①","⑤"}"""
+    받는 형식: 3 / "3" / "\u2460" / "1,5" / "1 5" / [1, 5] / {"\u2460","\u2464"}"""
     if resp is None:
         return None
     if isinstance(resp, (list, tuple, set, frozenset)):
         tokens = [str(x) for x in resp]
     else:
-        tokens = re.findall(r"\d+|[①②③④⑤]", str(resp))
+        tokens = re.findall(r"\d+|[\u2460\u2461\u2462\u2463\u2464]", str(resp))
     out: set[int] = set()
     for t in tokens:
         if t in CIRCLED:
@@ -76,11 +76,11 @@ def parse_choice_set(resp: Any) -> set[int] | None:
 
 ```
 3 -> {3}
-'③' -> {3}
+'\u2462' -> {3}
 '1,5' -> {1, 5}
 '1 5' -> {1, 5}
 [5, 1] -> {1, 5}
-'①⑤' -> {1, 5}
+'\u2460\u2464' -> {1, 5}
 '7' -> None
 '' -> None
 None -> None
@@ -137,7 +137,7 @@ def normalize_answer(s: Any) -> str:
 
 ```python
 def _unitless(t: str) -> str:
-    """끝에 붙은 단위는 비교에서 뺀다: 50° = 50, 7℃ = 7, 12cm = 12, 5개 = 5 (숫자·} 뒤에 붙은 단위만)"""
+    """끝에 붙은 단위는 비교에서 뺀다: 50° = 50, 7\u2103 = 7, 12cm = 12, 5개 = 5 (숫자·} 뒤에 붙은 단위만)"""
     t = re.sub(r"\^\{\\circ\}(?:\\mathrm\{C\}|C)?$", "", t)
     return re.sub(rf"(?<=[\d}}]){_UNITS}$", "", t)
 ```
@@ -212,7 +212,7 @@ def _as_fraction(t: str) -> Fraction | None:
 ```python
     def test_multi_choice_is_set_comparison(self):
         q = mc("a", ans="1,5")
-        for r in ("1,5", "5,1", "①⑤", [5, 1], "1 5", {"⑤", "①"}):
+        for r in ("1,5", "5,1", "\u2460\u2464", [5, 1], "1 5", {"\u2464", "\u2460"}):
             self.assertTrue(grade(q, r), r)
         for r in ("1", "1,5,2", "5", "15", ""):
             self.assertFalse(grade(q, r), r)
