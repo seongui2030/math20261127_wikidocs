@@ -51,9 +51,9 @@
 
 ## 이 장의 구성
 
-- [11-1. 로컬 실행: python -m app.main](https://wikidocs.net/517512)
-- [11-2. 로컬 서버로 로그인까지 시험하기](https://wikidocs.net/517513)
-- [11-3. unittest 로 자체 테스트](https://wikidocs.net/517514)
+- [[11-1. 로컬 실행: python -m app.main]]
+- [[11-2. 로컬 서버로 로그인까지 시험하기]]
+- [[11-3. unittest 로 자체 테스트]]
 
 ## 핵심 설명
 

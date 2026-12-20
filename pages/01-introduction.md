@@ -133,8 +133,8 @@
 
 ## 이 장의 구성
 
-- [01-1. 이 책으로 만드는 앱](https://wikidocs.net/517461)
-- [01-2. 개발 도구 설치: Python·VS Code·Git](https://wikidocs.net/517462)
-- [01-3. 계정 준비: AI Hub·Supabase·Hugging Face·Google OAuth](https://wikidocs.net/517463)
-- [01-4. 저장소 받기와 폴더 구조](https://wikidocs.net/517464)
-- [01-5. 환경변수와 설정 위치 한눈에 보기](https://wikidocs.net/517465)
+- [[01-1. 이 책으로 만드는 앱]]
+- [[01-2. 개발 도구 설치: Python·VS Code·Git]]
+- [[01-3. 계정 준비: AI Hub·Supabase·Hugging Face·Google OAuth]]
+- [[01-4. 저장소 받기와 폴더 구조]]
+- [[01-5. 환경변수와 설정 위치 한눈에 보기]]

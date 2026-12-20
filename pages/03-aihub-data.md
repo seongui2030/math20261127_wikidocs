@@ -29,7 +29,7 @@
 
 ## 이 장의 구성
 
-- [03-1. 데이터 신청과 내려받기](https://wikidocs.net/517471)
-- [03-2. 원천데이터와 라벨링데이터, zip.part0](https://wikidocs.net/517472)
-- [03-3. zip 안 들여다보기: peek_aihub_zip.py](https://wikidocs.net/517473)
-- [03-4. 라벨 전수 조사: survey_aihub_labels_v3.py](https://wikidocs.net/517474)
+- [[03-1. 데이터 신청과 내려받기]]
+- [[03-2. 원천데이터와 라벨링데이터, zip.part0]]
+- [[03-3. zip 안 들여다보기: peek_aihub_zip.py]]
+- [[03-4. 라벨 전수 조사: survey_aihub_labels_v3.py]]

@@ -38,7 +38,7 @@
 
 ## 이 장의 구성
 
-- [05-1. 보정 규칙 R1~R6: 21_aihub_fix.py](https://wikidocs.net/517481)
-- [05-2. 손 보정 파일 만들기](https://wikidocs.net/517482)
-- [05-3. 그림 문항(B) 고르기와 그림 자르기: 22_aihub_b_figures.py](https://wikidocs.net/517483)
-- [05-4. 엔진으로 시뮬레이션: sim_session.py](https://wikidocs.net/517484)
+- [[05-1. 보정 규칙 R1~R6: 21_aihub_fix.py]]
+- [[05-2. 손 보정 파일 만들기]]
+- [[05-3. 그림 문항(B) 고르기와 그림 자르기: 22_aihub_b_figures.py]]
+- [[05-4. 엔진으로 시뮬레이션: sim_session.py]]

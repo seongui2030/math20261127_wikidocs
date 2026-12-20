@@ -91,10 +91,10 @@ OK
 
 ## 이 장의 구성
 
-- [08-1. 결정형 채점: grade 와 normalize_answer](https://wikidocs.net/517497)
-- [08-2. LaTeX 변환과 sympy 동치 비교](https://wikidocs.net/517498)
-- [08-3. 문항 묶음 Pool 과 얇은 단원 규칙](https://wikidocs.net/517499)
-- [08-4. 학습 사다리와 오답 재도전](https://wikidocs.net/517500)
+- [[08-1. 결정형 채점: grade 와 normalize_answer]]
+- [[08-2. LaTeX 변환과 sympy 동치 비교]]
+- [[08-3. 문항 묶음 Pool 과 얇은 단원 규칙]]
+- [[08-4. 학습 사다리와 오답 재도전]]
 
 ## 핵심 설명
 

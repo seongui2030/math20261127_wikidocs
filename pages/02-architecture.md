@@ -51,6 +51,6 @@ def load_questions(mode: str = "teacher", source: str | None = None) -> list[dic
 
 ## 이 장의 구성
 
-- [02-1. 데이터 파이프라인: 받기에서 적재까지](https://wikidocs.net/517467)
-- [02-2. 앱 구조: 서버·화면·엔진·저장소](https://wikidocs.net/517468)
-- [02-3. test 환경과 production 환경](https://wikidocs.net/517469)
+- [[02-1. 데이터 파이프라인: 받기에서 적재까지]]
+- [[02-2. 앱 구조: 서버·화면·엔진·저장소]]
+- [[02-3. test 환경과 production 환경]]

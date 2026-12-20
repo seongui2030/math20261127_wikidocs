@@ -48,7 +48,7 @@ python tools/check_publish.py --extra $space
 |---|---|---|
 | S1 · S2 · S4 | 비밀 키 모양 · 개인 식별 글자 · 나이스 학교 코드 | 〈키〉·〈아이디〉·〈학교 코드〉 로 가림 |
 | T1 · T2 · T3 | TOC 줄 형식 · TOC 번호와 파일 이름 불일치 · README 첫 줄 | 위 2단계 형식대로 |
-| E1~E5 · W1~W5 | check_ebook 결과(전자책 오류·경고, W5 = 다른 쪽 `.md` 링크) | `tools/wikidocs_book_prompt.md` 5절 표대로 |
+| E1~E5 · W1~W6 | check_ebook 결과(전자책 오류·경고, W5 = 다른 쪽 `.md` 링크, W6 = `[[쪽 제목]]` 이 TOC 제목과 다름) | `tools/wikidocs_book_prompt.md` 5절 표대로 |
 | W-메일 | 책에 나온 이메일 주소 목록 | 예시 주소인지 확인, 실제 주소면 `admin.example@gmail.com` 처럼 |
 | W-그림 | 이미 올린 그림을 같은 이름으로 고침 | 새 이름(`…-v2.png`)으로 저장하고 쪽 링크를 바꿈(위키독스는 경로로 그림을 기억) |
 | W-압축 | `downloads/<이름>/` 이 압축보다 새로움 | 아래 4단계 |
