@@ -26,12 +26,12 @@ AI Hub 문항으로 앱이 이미 돌아간다면 이 장은 건너뛰어도 됩
 
 ## 이 장의 구성
 
-- [14-1. 모의고사 PDF 받기와 이름 정리](14-1-ebsi-pdfs.md)
-- [14-2. 문항 나누기: 2단 편집 PDF 청킹](14-2-ebsi-chunk.md)
-- [14-3. 수식 복원: 글꼴 코드에서 LaTeX 로](14-3-ebsi-latex.md)
-- [14-4. 정답표와 해설 대조](14-4-ebsi-solutions.md)
-- [14-5. 문제·해설 그림 자르기](14-5-ebsi-figures.md)
-- [14-6. 단원·난이도 태깅과 적재 파일](14-6-ebsi-units-load.md)
+- [14-1. 모의고사 PDF 받기와 이름 정리](https://wikidocs.net/517527)
+- [14-2. 문항 나누기: 2단 편집 PDF 청킹](https://wikidocs.net/517528)
+- [14-3. 수식 복원: 글꼴 코드에서 LaTeX 로](https://wikidocs.net/517529)
+- [14-4. 정답표와 해설 대조](https://wikidocs.net/517530)
+- [14-5. 문제·해설 그림 자르기](https://wikidocs.net/517531)
+- [14-6. 단원·난이도 태깅과 적재 파일](https://wikidocs.net/517532)
 
 ## 전체 흐름
 

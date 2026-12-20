@@ -78,11 +78,11 @@ Space 를 **Public** 으로 만들어도 공개되는 것은 프로그램 코드
 
 ## 이 장의 구성
 
-- [12-1. Supabase SQL 001~011 실행하기](12-1-supabase-sql.md)
-- [12-2. 문항 적재와 퇴역: 06·07](12-2-load-questions.md)
-- [12-3. Storage 에 그림 올리기](12-3-storage.md)
-- [12-4. Hugging Face Space 만들기와 변수](12-4-hf-space.md)
-- [12-5. deploy_hf.ps1 로 배포하고 Logs 로 문제 찾기](12-5-deploy-logs.md)
+- [12-1. Supabase SQL 001~011 실행하기](https://wikidocs.net/517516)
+- [12-2. 문항 적재와 퇴역: 06·07](https://wikidocs.net/517517)
+- [12-3. Storage 에 그림 올리기](https://wikidocs.net/517518)
+- [12-4. Hugging Face Space 만들기와 변수](https://wikidocs.net/517519)
+- [12-5. deploy_hf.ps1 로 배포하고 Logs 로 문제 찾기](https://wikidocs.net/517520)
 
 ## 핵심 설명
 

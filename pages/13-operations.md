@@ -20,10 +20,10 @@
 
 ## 이 장의 구성
 
-- [13-1. 오류 신고 처리](13-1-report-triage.md)
-- [13-2. 학년도 전환](13-2-year-rollover.md)
-- [13-3. 운영 점검표](13-3-checklist.md)
-- [13-4. 학사 일정과 학교 와이파이 제한 (12-10 개발 기록)](13-4-calendar-network.md)
+- [13-1. 오류 신고 처리](https://wikidocs.net/517522)
+- [13-2. 학년도 전환](https://wikidocs.net/517523)
+- [13-3. 운영 점검표](https://wikidocs.net/517524)
+- [13-4. 학사 일정과 학교 와이파이 제한 (12-10 개발 기록)](https://wikidocs.net/517525)
 
 ## 운영의 한 해
 

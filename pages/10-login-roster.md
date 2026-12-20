@@ -71,9 +71,9 @@ def login_user(cfg: Config, code: str, verifier: str, http=http_json) -> dict:
 
 ## 이 장의 구성
 
-- [10-1. 구글 OAuth(PKCE)와 세션 쿠키](10-1-oauth.md)
-- [10-2. 서버와 보호 경로](10-2-guard.md)
-- [10-3. 허용 명단 올리기](10-3-roster.md)
+- [10-1. 구글 OAuth(PKCE)와 세션 쿠키](https://wikidocs.net/517508)
+- [10-2. 서버와 보호 경로](https://wikidocs.net/517509)
+- [10-3. 허용 명단 올리기](https://wikidocs.net/517510)
 
 ## 핵심 설명
 

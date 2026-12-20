@@ -75,7 +75,7 @@
 
 ## 이 장의 구성
 
-- [04-1. 04_normalize_aihub.py 실행하기](04-1-run-normalize.md)
-- [04-2. 표 HTML 을 표 글자로](04-2-tables.md)
-- [04-3. 문항 하나 정규화하기: normalize_one](04-3-normalize-one.md)
-- [04-4. A·B·C 등급과 보고서](04-4-grades-report.md)
+- [04-1. 04_normalize_aihub.py 실행하기](https://wikidocs.net/517476)
+- [04-2. 표 HTML 을 표 글자로](https://wikidocs.net/517477)
+- [04-3. 문항 하나 정규화하기: normalize_one](https://wikidocs.net/517478)
+- [04-4. A·B·C 등급과 보고서](https://wikidocs.net/517479)

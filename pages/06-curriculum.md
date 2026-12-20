@@ -47,9 +47,9 @@
 
 ## 이 장의 구성
 
-- [06-1. curriculum_units.yaml: 영역과 단원](06-1-units-yaml.md)
-- [06-2. 성취기준 → 단원 매핑: standard_unit_map.csv](06-2-standard-map.md)
-- [06-3. 단원 시드 SQL 만들기: gen_seed_units.py](06-3-seed-units.md)
+- [06-1. curriculum_units.yaml: 영역과 단원](https://wikidocs.net/517486)
+- [06-2. 성취기준 → 단원 매핑: standard_unit_map.csv](https://wikidocs.net/517487)
+- [06-3. 단원 시드 SQL 만들기: gen_seed_units.py](https://wikidocs.net/517488)
 
 ## 이어지는 장
 
