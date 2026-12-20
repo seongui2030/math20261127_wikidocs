@@ -6,6 +6,7 @@ ebook-maker 에서 실제로 나온 오류·경고를 미리 찾는다. 모두 0
   W2 가로 구분선(---, ***, ___)  W3 그림 파일 이름에 영문·숫자·하이픈·밑줄·점 밖의 글자
   W4 코드 글꼴에 없는 글자(원문자 ①~⑩, ℃, ∛, ∠, ★, ☆, ⏭): 코드 상자·인라인 코드에서 빈 네모로 나옴
      -> 따옴표 안은 이스케이프(\u2460), 주석·출력은 (1) 로. 본문 글꼴에는 있으므로 본문은 괜찮음
+  W5 다른 쪽으로 가는 상대 .md 링크([01-1](01-1-x.md)): 전자책 PDF·EPUB 에서 끊어짐(12-19 v3)
 """
 import re
 import sys
@@ -22,6 +23,7 @@ EMOJI = re.compile("[\U0001F000-\U0001FAFF" + BMP_EMOJI + "]|[^\\s\\w]️")
 INLINE = re.compile(r"(`+)(.+?)\1")                       # `코드`, `` 코드 ` 안 백틱 ``
 MATH = re.compile(r"\$\$.+?\$\$|\$[^$\n]+\$")
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
+PAGE_LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)")                 # 그림(![) 은 뺌
 NO_CODE_GLYPH = re.compile("[\u2460-\u2469\u2103\u221b\u2220\u2605\u2606\u23ed]")   # 위키독스 PDF 코드 글꼴에 없음(12-16 v2)
 problems = []
 
@@ -62,6 +64,10 @@ for p in pages:
         plain = MATH.sub("", INLINE.sub("", line))
         if re.search(r"\\[A-Za-z0-9]", plain):
             report("E3", p.name, i, line)
+        for href in PAGE_LINK.findall(INLINE.sub("", line)):
+            if not re.match(r"[a-z][a-z0-9+.-]*:", href, re.I) and href.split("#")[0].endswith(".md"):
+                report("W5", p.name, i, line)
+                break
         for src in IMAGE.findall(INLINE.sub("", line)):
             if src.startswith(("http://", "https://")):
                 continue
